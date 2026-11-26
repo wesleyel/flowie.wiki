@@ -6,8 +6,10 @@ Flowie 的 backlog 和长期设计都在这个目录里讨论、修改，一个�
 
 | 状态 | 条目 | 摘要 |
 |---|---|---|
-| 长期 | [按节点同步](per-node-sync.md) | 每个字段一个 LWW 寄存器，CloudKit 和自部署两种后端；P0 已拆成 commit |
-| 长期 | [iOS 版与跨平台](ios-cross-platform.md) | 一套 GPUI 界面，加上不依赖 GPUI 的 `flowie-session`；从 GPUI-on-iOS 原型开始 |
+| 待办 | [下一阶段排期](release-plan.md) | 1.0 → 同步（自建先，iCloud 跟进）→ Linux 预览（并行）→ iOS 原生 → 浏览器；里程碑、决定与降险实验 |
+| 待办 | [按节点同步](per-node-sync.md) | 每个字段一个 LWW 寄存器，Rust 引擎只写一份，每个平台一个 driver（自建 HTTP / CKSyncEngine / fetch）；P0 按 1.0 前后拆开 |
+| 待办 | [Linux 版（预览）](linux.md) | Wayland 窗口装饰、MCP socket 路径、输入法、AppImage；和数据层解耦，可以并行做 |
+| 待办 | [iOS 原生版与跨平台解耦](ios-cross-platform.md) | SwiftUI + UIKit 精简版，经 UniFFI 调 `flowie-doc`（Workspace + Op + Outcome）；浏览器用 TS + wasm |
 | 长期 | [反链条目](backlink-entries.md) | 行内样式、隐藏指向当前页的链接、长条目折叠 |
 | 已完成 | [页面标题滚动收起](large-title-collapse.md) | 类 Apple 大标题 |
 | 已完成 | [Agent MCP 批量操作](mcp-batch.md) | `batch` 工具，多条 `ids` |
