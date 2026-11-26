@@ -10,6 +10,7 @@ Flowie 的 backlog 和长期设计都在这个目录里讨论、修改，一个�
 | 待办 | [按节点同步](per-node-sync.md) | 每个字段一个 LWW 寄存器，Rust 引擎只写一份，每个平台一个 driver（自建 HTTP / CKSyncEngine / fetch）；P0 按 1.0 前后拆开 |
 | 进行中 | [Linux 版（预览）](linux.md) | 本地版与打包已实现，Ubuntu ARM64 虚拟机验收通过，待随版本发布 |
 | 待办 | [iOS 原生版与跨平台解耦](ios-cross-platform.md) | SwiftUI + UIKit 精简版，经 UniFFI 调 `flowie-doc`（Workspace + Op + Outcome）；浏览器用 TS + wasm |
+| 待办 | [用户反馈汇总](feedback.md) | 社区讨论与评测反馈的问题、性能压测与需求收集（Discussion #7 等） |
 | 长期 | [反链条目](backlink-entries.md) | 行内样式、隐藏指向当前页的链接、长条目折叠 |
 | 已完成 | [页面标题滚动收起](large-title-collapse.md) | 类 Apple 大标题 |
 | 已完成 | [Agent MCP 批量操作](mcp-batch.md) | `batch` 工具，多条 `ids` |
