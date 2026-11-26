@@ -287,9 +287,16 @@ impl Engine {
 | P0.4a | 1.0 | 视图层：`Tree` 分成「记录」和「推导出的索引」两层，先只做可达性推导（§3.4） | 中 | 否 | — |
 | P0.5 | 1.0 | 软删除：加 `deleted_at`，去掉 `trash` 表和 `Writer::trash/untrash`；回收站改成查询被删除的子树根；搜索、链接、MCP 跳过不可达节点（§1 #2） | 大 | 是 | R1、P0.4a |
 | 迁移框架 | 1.0 | 在 `store::open` 里按 `PRAGMA user_version` 逐步迁移，迁移前把库复制成备份；取代「旧库改名放到一边」。从这里起格式冻结 | 小 | — | — |
-| P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4） | 中 | 否 | P0.4a |
+| P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4）。**已完成（`de49f9b`）**，现状见表下说明 | 中 | 否 | P0.4a |
 | P0.6 | 1.1 | `Change { id, before: Option<Node>, after: Option<Node> }` 改成按字段的补丁（`{ id, field, before, after }`，建行和删行单独表示）。撤销按字段应用，字段已被远端改过就跳过。outbox 的 `dirty_mask` 和按节点刷新界面也用这份补丁（§1 #6） | 中 | 否 | R1 |
 | P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出 | 中 | 是（迁移） | R1 |
+
+**P0.4b 的现状与留给 P0.7 的事**（2026-11-26）：
+
+- `Tree` 的推导层（`index.moved`、`index.revived`）在加载和每次可能影响全局的修改后重新推导，记录本身一律不写回；`Tree::parent` 返回节点在视图里的位置。普通的移动和编辑仍是增量更新，删除、恢复、成环、动到隐藏区域时才全量重推导（`needs_reindex`）。
+- 加载时不再把父节点缺失的记录挂到 ROOT，而是和运行时一样等父节点到来（隐藏）。单机上只有坏数据会出现这种记录；P3 的「同步中」容器会把它们显示出来。
+- 解环时选「最新那次移动」暂时用节点 ID（记录还没有 position 的时钟），撤销后挂到 ROOT。**P0.7** 要把 `Tree::move_order` 换成 position 的 HLC，撤销后改挂 `moved_from`。
+- 「新增优先」暂时比较毫秒级的 `created` 和 `deleted_at`。系统时钟往回调过之后再删除，子树里较新的节点会让这次删除不生效。**P0.7** 换成 HLC 后，时钟单调，这个问题随之消失。
 
 **格式升级**：
 
