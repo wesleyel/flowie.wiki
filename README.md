@@ -6,9 +6,9 @@ Flowie 的 backlog 和长期设计都在这个目录里讨论、修改，一个�
 
 | 状态 | 条目 | 摘要 |
 |---|---|---|
-| 待办 | [下一阶段排期](release-plan.md) | 1.0 → 同步（自建先，iCloud 跟进）→ Linux 预览（并行）→ iOS 原生 → 浏览器；里程碑、决定与降险实验 |
+| 进行中 | [下一阶段排期](release-plan.md) | 1.0 桌面三端已验收，数据库格式已冻结，发布 PR 已合并；随后推进同步、iOS 原生和浏览器 |
 | 待办 | [按节点同步](per-node-sync.md) | 每个字段一个 LWW 寄存器，Rust 引擎只写一份，每个平台一个 driver（自建 HTTP / CKSyncEngine / fetch）；P0 按 1.0 前后拆开 |
-| 待办 | [Linux 版（预览）](linux.md) | Wayland 窗口装饰、MCP socket 路径、输入法、AppImage；和数据层解耦，可以并行做 |
+| 进行中 | [Linux 版（预览）](linux.md) | 本地版与打包已实现，Ubuntu ARM64 虚拟机验收通过，待随版本发布 |
 | 待办 | [iOS 原生版与跨平台解耦](ios-cross-platform.md) | SwiftUI + UIKit 精简版，经 UniFFI 调 `flowie-doc`（Workspace + Op + Outcome）；浏览器用 TS + wasm |
 | 长期 | [反链条目](backlink-entries.md) | 行内样式、隐藏指向当前页的链接、长条目折叠 |
 | 已完成 | [页面标题滚动收起](large-title-collapse.md) | 类 Apple 大标题 |

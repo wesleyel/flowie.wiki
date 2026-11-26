@@ -18,6 +18,7 @@
 - **合并逻辑全平台只有一份，用 Rust 写**：GPUI 桌面、Swift iOS（经 UniFFI）、浏览器（wasm）调的是同一个引擎、同一个 `flowie-doc`。
 - **平台差异只放在两处**：每个平台各一个同步 driver，和一层界面外壳。新逻辑写一次，界面每个平台各写一次。
 - **每个里程碑都能单独发布**，而且用户能感知到价值。同步在 beta 阶段放在设置里，先自己日常使用。
+- **当前进度（2026-11-26）**：M0 的 P0.1–P0.5（P0.4 只做 a）、R1 和迁移框架已实现，三端验收结案。发版提交将 `BASELINE` 冻结为 5。macOS 为正式版，Windows x64、Linux x86_64 为预览版；Homebrew 跟随最新已发布版本，包括 RC。
 
 ## 1. 里程碑
 
@@ -25,14 +26,32 @@
 
 | # | 版本 | 内容 | 人周 | 验收 | 明确不做 |
 |---|---|---|---|---|---|
-| **M0** | 1.0.0 | P0.1 确定性 ID → R1 抽出 Workspace → P0.2 星标字段 → P0.3 字符串分数索引 → P0.4a 可达性推导 → P0.5 软删除 → 迁移框架（见[同步 §7.1](per-node-sync.md)） | 2–2.5 | 现有测试全部通过；1.0 之后的格式变化都能自动升级；App Store 正式发售 | P0.4b、P0.6、P0.7 |
-| **L** | Linux 预览 | 窗口装饰、MCP socket 路径、输入法冒烟测试、AppImage 和 tar.gz（见 [Linux](linux.md)） | 1–2 | GNOME 和 KDE 上窗口能拖动、能关闭，fcitx5 能输入中文 | Flatpak、deb、官方支持 |
+| **M0** | 1.0.0 | P0.1 确定性 ID → R1 抽出 Workspace → P0.2 星标字段 → P0.3 字符串分数索引 → P0.4a 可达性推导 → P0.5 软删除 → 迁移框架（见[同步 §7.1](per-node-sync.md)） | 2–2.5 | 三端已验收；PR 检查通过并合并后发布 GitHub 三端包，再由维护者决定何时上架 Mac App Store | P0.4b、P0.6、P0.7 |
+| **L** | Linux 预览 | 窗口装饰、MCP socket 路径、输入法冒烟测试、AppImage 和 tar.gz（见 [Linux](linux.md)） | 1–2 | Ubuntu ARM64 预览验收已通过，待发包；其余桌面环境和输入法作为后续兼容性覆盖 | Flatpak、deb、官方支持 |
 | **M1** | 1.1 同步 | P0.4b、P0.6、P0.7（走迁移），P1 引擎加收敛性质测试，P2 自建服务器，P3 App 集成（设置页、状态图标、首次同步向导、同步前快照） | 6–7，另加 2 周日常使用 | Mac、Windows、Linux 之间互相同步；CI 里有端到端集成测试 | 三方文本合并、E2EE、Docker 发布、CloudKit Web |
 | **M2** | 1.1 或 1.2 | P4 CloudKit：最低系统升到 macOS 14，Swift 包 `FlowieCloudKit`，entitlements，在 Dashboard 部署 schema | 3–4 | 两台 Mac 通过 iCloud 同步 | — |
 | **M3** | iOS v1 | SwiftUI + UIKit 原生界面，UniFFI 调 `flowie-doc`，本地 SQLite + outbox，「记到今天日记」的 App Intent，iCloud 为主、自建标 beta，Universal Purchase | 5–6 | 见 [iOS §2.4](ios-cross-platform.md) | 公式渲染、插入图片、拖拽、MCP、分享扩展（放到 iOS 1.1） |
 | M4 | 以后 | 浏览器：TS 界面 + wasm 核心，只接自建 | — | — | — |
 
 合计约 18–21 人周，按日历算 5–6 个月。
+
+### M0 三端验收（2026-11-26）
+
+[PR #10](https://github.com/wesleyel/flowie/pull/10) 的 [CI](https://github.com/wesleyel/flowie/actions/runs/45779682788) 已通过。按发布决定，三端验收结案，不再要求本轮补测。各端实测使用独立测试库，版本与覆盖范围如下：
+
+| 平台 | 实测通过 | 边界与后续 |
+|---|---|---|
+| macOS（Apple Silicon 实机） | 首启教程、编辑与排序、确定性日记、星标、软删除与恢复、撤销/重做、重启持久化；修复后复验了永久删除的取消/确认和过新库横幅不插教程。旧 RC 库移开后保留原数据。 | 本轮未覆盖中文输入法、拖拽及文件对话框。 |
+| Windows 11 ARM64（UTM，运行 x64 版） | 最新 CI 包 `711bc26` 正常创建 GUI 窗口，原 DirectX 着色器启动崩溃不再复现。首启教程、MCP 命名管道、编辑/嵌套/排序、日记、软删除和重启持久化均通过。 | 已观察到原生永久删除确认框；取消/确认和过新库界面未完成复验，按本轮验收决定不阻塞。原生 Windows ARM64 构建不在 1.0 验收范围。 |
+| Ubuntu 24.04 LTS ARM64（UTM，`ebee55c`） | tar.gz 与 AppImage 启动、教程、编辑排序、日记与星标、废纸篓取消/确认、重启、过新库横幅与原库保护、MCP 读写；嵌套 GNOME Wayland 实测窗口按钮与 IBus 中文组字上屏。 | X11/Openbox 下永久删除确认框的英文风险说明被裁切，列为预览已知问题，不阻塞。KDE、fcitx5 和原生 GPU/缩放未覆盖。 |
+
+本轮为本地功能验收，不包括跨设备同步。1.0 发版提交按 §3 将 `BASELINE` 定为 5，`MIGRATIONS` 保持为空；GitHub、Homebrew 和 App Store 的发布状态分别跟踪。
+
+### 1.0 发布顺序
+
+1. [PR #10](https://github.com/wesleyel/flowie/pull/10) 的[最终 CI](https://github.com/wesleyel/flowie/actions/runs/45786047957) 已通过，合并到 `main`（`6fb0dbe`）；官网已从 `main` 部署。
+2. 从合并提交推送 `v1.0.0`，由[发布工作流](https://github.com/wesleyel/flowie/actions/runs/45788358082) 在三端包与冒烟测试全部通过后公开 GitHub Release，之后更新 Homebrew。
+3. GitHub 正式发布之后，Mac App Store 由维护者另行决定何时处理。在维护者明确确认之前，不增加 App Store build ID、不上传、不送审，也不自动上架。
 
 ## 2. 先后与交错
 
@@ -70,7 +89,7 @@ M4  浏览器
    - 在现有 App 记录（`flowie.spokey.cn`）上加 iOS 平台，做 Universal Purchase，老用户自动获得 iOS 版。
    - 涨价（倾向 $9.99）要等 iOS 和同步都稳定以后再定，beta 期间不涨。
    - 不做订阅：iCloud 用的是用户自己的配额，自建服务器是用户自己的机器，开发者没有持续成本。
-10. **平台分级**：一级 macOS、iOS；二级 Windows；三级 Linux（预览版，靠社区反馈）。
+10. **平台分级**：一级 macOS、iOS；二级 Windows；三级 Linux。1.0 的 Windows 和 Linux 均标为预览版，靠社区反馈补齐兼容性覆盖。
 
 ## 4. 降险实验（技术验证）
 
