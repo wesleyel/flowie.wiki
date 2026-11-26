@@ -289,7 +289,7 @@ impl Engine {
 | 迁移框架 | 1.0 | 在 `store::open` 里按 `PRAGMA user_version` 逐步迁移，迁移前把库复制成备份；取代「旧库改名放到一边」。从这里起格式冻结 | 小 | — | — |
 | P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4）。**已完成（`de49f9b`）**，现状见表下说明 | 中 | 否 | P0.4a |
 | P0.6 | 1.1 | `Change { id, before: Option<Node>, after: Option<Node> }` 改成按字段的补丁（`{ id, field, before, after }`，建行和删行单独表示）。撤销按字段应用，字段已被远端改过就跳过。outbox 的 `dirty_mask` 和按节点刷新界面也用这份补丁（§1 #6）。**已完成（`8580c47`）**：补丁在 `tree/change.rs`（`Change { id, edit: Create \| Remove \| Set { before, after } }`），星标不再进日志 | 中 | 否 | R1 |
-| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出 | 中 | 是（迁移） | R1 |
+| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出。**已完成**：`c34e249`（HLC、字段时钟、format 6）、`7ffb1c4`（outbox、墓碑、写入顺序）、`dae08c9` 与 `20ac6cc`（解环和复活改用时钟） | 中 | 是（迁移） | R1 |
 
 **P0.4b 的现状与留给 P0.7 的事**（2026-11-26）：
 
@@ -297,6 +297,14 @@ impl Engine {
 - 加载时不再把父节点缺失的记录挂到 ROOT，而是和运行时一样等父节点到来（隐藏）。单机上只有坏数据会出现这种记录；P3 的「同步中」容器会把它们显示出来。
 - 解环时选「最新那次移动」暂时用节点 ID（记录还没有 position 的时钟），撤销后挂到 ROOT。**P0.7** 要把 `Tree::move_order` 换成 position 的 HLC，撤销后改挂 `moved_from`。
 - 「新增优先」暂时比较毫秒级的 `created` 和 `deleted_at`。系统时钟往回调过之后再删除，子树里较新的节点会让这次删除不生效。**P0.7** 换成 HLC 后，时钟单调，这个问题随之消失。
+
+**P0.7 落地时定下的细节**（2026-11-26）：
+
+- **墓碑带时钟，不是只增不减**：`purged(id, at)` 记下每次真正删除（回收站清除、合并行时删掉的行、撤销新建）的时钟。之后有任何字段的写入晚于这个时钟，记录就继续存在。撤销删除会重新写入所有字段，所以撤销合并之后其他设备不会把这一行丢掉。离线设备在删除之后又编辑过这条记录，也会把它带回来，和「新增优先」一样，宁可多留内容。P1 的合并规则按这一条实现，模型（`tests/sync_model.rs`）也要随之改成同样的语义。
+- 父节点在墓碑里的记录，视图里显示在顶层；同时修掉了「删掉环里的一半，另一半跟着消失」的问题。
+- outbox 的 `dirty_mask` 用 `hlc::Reg` 的位，`hlc::REMOVED`（第 15 位）表示整条记录已删除；同一批写入共用一个 `local_seq`。
+- 进程的 actor ID 存在本机 meta 的 `actor.app`；0 留给从旧数据推出来的时钟。
+- 解环：先比较 position 的时钟，时钟相同时再比较节点 ID；撤销那次移动后，节点挂回 `moved_from`。复活判断比较的是删除时钟和创建时钟。
 
 **格式升级**：
 
