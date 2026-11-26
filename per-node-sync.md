@@ -97,11 +97,12 @@
 ```rust
 struct NodeRecord {
     id: NodeId,
-    created: i64,                       // 只写一次，不参与 LWW
+    created: Hlc,                       // 创建时的时钟，只写一次，不参与 LWW（§3.4 用它判断「新增」）
     fields: Fields<Reg<..>>,            // 每个字段 (value, hlc)
 }
 // 寄存器字段：
-//   position = (parent, rank)   —— 作为一个寄存器，保证移动是原子的
+//   position = (parent, rank, from)  —— 作为一个寄存器，保证移动是原子的；
+//                                       from 是移动前的父节点，解环时用（§3.4）
 //   text, note, kind, completed, mirror, image, star, deleted_at
 // 不进记录：collapsed（本机，§1 #7）
 ```
@@ -114,6 +115,7 @@ struct NodeRecord {
 - 索引：`nodes(parent)`、`nodes(local_seq)`。往今天的日记里追加内容时，不用把整棵树读进内存，用 SQL 查兄弟节点的最大 rank 就够了。
 - 线上的记录分**类型**：`Node`、`Prefs`（同步偏好，现在只放 `saved_searches`）、`Blob`（图片元数据）、`Meta`（zone 级信息，如 `min_writer_version`），以后再加 `Import`。`Envelope` 里带 `kind`，以后加类型不用改协议。
 - `sync_state(remote TEXT PRIMARY KEY, cursor BLOB, account TEXT, ...)`：每个后端的拉取游标和账号。
+- `purged(id PRIMARY KEY)`：真正清除过的节点 ID，只增不减。收到这些 ID 的记录一律丢弃，否则离线设备带回来的旧记录会把清除掉的节点复活（§3.4）。线上对应服务端保留的删除墓碑（自建的 `records.deleted`、CloudKit 的记录删除），每条只有 16 字节的 ID。
 
 ### 3.3 合并
 
@@ -128,10 +130,12 @@ struct NodeRecord {
 存储层只保存各个寄存器收敛后的值，「实际显示成什么树」由这些值确定性地算出来：
 
 - **可达性（P0.4a，1.0）**：软删除只给子树根打标记，节点能不能显示由祖先链推导。
-- **环（P0.4b）**：并发移动可能导致 A 在 B 下面、B 又在 A 下面。按环里各节点 `position` 的 HLC，**最新那次移动作废**，这个节点在视图里挂回它的上一个已知父节点，找不到就挂到 ROOT。所有设备算出来都一样，不需要写回。
-- **孤儿（P0.4b）**：父节点已经软删除，但另一台设备往它下面新加了子节点。采用「新增优先」：视图里把子树根的 `deleted_at` 视为被这个新子节点抵消，祖先链恢复显示，同时在 UI 里提示「某页因为另一台设备的新内容被恢复」。宁可多恢复，也不丢用户刚写的内容。
+- **环（P0.4b）**：并发移动可能导致 A 在 B 下面、B 又在 A 下面。按环里各节点 `position` 的 HLC，**最新那次移动作废**：这个节点在视图里挂回 `position.from`（移动前的父节点）。寄存器只保留最新值，推不出「上一个父节点」，所以 `from` 要随移动一起写进 position。`from` 不存在、已清除，或挂回去又成环，就挂到 ROOT。所有设备算出来都一样，不需要写回。
+- **孤儿（P0.4b）**：父节点已经软删除，但另一台设备往它下面新加了子节点。采用「新增优先」：视图里，只要子树里有一个**自身没被删除**、`created` 晚于子树根 `deleted_at` 时钟的节点，这次删除就作废，祖先链恢复显示，同时在 UI 里提示「某页因为另一台设备的新内容被恢复」。只看创建，不看移动和改字：子树里并发的排序或改文字不会让整页复活，移进已删除子树的节点留在回收站里，可以恢复。
+  - **已知局限**：比较的是时钟，不是因果。时钟偏慢的设备在不知情时往被删的页下新加子节点，新节点的时钟可能早于删除，这页就不会复活；新节点和它一起留在回收站，恢复这页就能看到，不会丢。HLC 在每次同步时追上对方的时钟，所以只在偏慢的设备离线期间出现。
 - **父节点不存在**（还没拉到）：先挂在一个虚拟的「同步中」容器下，父节点到了再归位。现有的 `from_nodes` 会把孤儿挂到 ROOT，这一步要改。
-- **真正清除后离线设备才回来**：清除时写一条「已清除」记录；离线超过保留期的客户端强制全量重新同步。否则它往已清除节点下加的子节点会永远停在「同步中」容器里。
+- **真正清除后离线设备才回来**：清除时 ID 进 `purged` 集合，同步到所有设备（§3.2）。之后收到这些 ID 的记录一律丢弃，旧设备上对它们的编辑也不会复活它们。父节点已清除的记录挂到 ROOT 显示，不留在「同步中」。离线设备不需要全量重新同步。
+- **模型**：上面这些规则先在 `crates/flowie-core/tests/sync_model.rs` 里用一个独立模型验证（2026-11-26，`fe40a60`）。3 个时钟有偏差的副本随机编辑、移动、删除、恢复、清除，乱序、重复、部分交换记录，最后全量同步；用 proptest 生成和收缩历史。断言：各端记录和视图一致、无环、不留在「同步中」、不丢记录、清除不被复活、被隐藏的节点都能用「它之后的某次删除」解释。P0.4b 把规则搬进 `Tree` 时复用这套测试框架。
 - **同一位置 rank 相同**：已经用 `then(a.cmp(b))` 按 ID 排序，结果确定。
 
 ### 3.5 图片
@@ -285,7 +289,7 @@ impl Engine {
 | 迁移框架 | 1.0 | 在 `store::open` 里按 `PRAGMA user_version` 逐步迁移，迁移前把库复制成备份；取代「旧库改名放到一边」。从这里起格式冻结 | 小 | — | — |
 | P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4） | 中 | 否 | P0.4a |
 | P0.6 | 1.1 | `Change { id, before: Option<Node>, after: Option<Node> }` 改成按字段的补丁（`{ id, field, before, after }`，建行和删行单独表示）。撤销按字段应用，字段已被远端改过就跳过。outbox 的 `dirty_mask` 和按节点刷新界面也用这份补丁（§1 #6） | 中 | 否 | R1 |
-| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks` / `sync_base` / `extra` / `local_seq` 列；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出 | 中 | 是（迁移） | R1 |
+| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出 | 中 | 是（迁移） | R1 |
 
 **格式升级**：
 
