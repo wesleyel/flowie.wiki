@@ -135,7 +135,7 @@ struct NodeRecord {
   - **已知局限**：比较的是时钟，不是因果。时钟偏慢的设备在不知情时往被删的页下新加子节点，新节点的时钟可能早于删除，这页就不会复活；新节点和它一起留在回收站，恢复这页就能看到，不会丢。HLC 在每次同步时追上对方的时钟，所以只在偏慢的设备离线期间出现。
 - **父节点不存在**（还没拉到）：先挂在一个虚拟的「同步中」容器下，父节点到了再归位。现有的 `from_nodes` 会把孤儿挂到 ROOT，这一步要改。
 - **真正清除后离线设备才回来**：清除时 ID 进 `purged` 集合，同步到所有设备（§3.2）。之后收到这些 ID 的记录一律丢弃，旧设备上对它们的编辑也不会复活它们。父节点已清除的记录挂到 ROOT 显示，不留在「同步中」。离线设备不需要全量重新同步。
-- **模型**：上面这些规则先在 `crates/flowie-core/tests/sync_model.rs` 里用一个独立模型验证（2026-11-26，`fe40a60`）。3 个时钟有偏差的副本随机编辑、移动、删除、恢复、清除，乱序、重复、部分交换记录，最后全量同步；用 proptest 生成和收缩历史。断言：各端记录和视图一致、无环、不留在「同步中」、不丢记录、清除不被复活、被隐藏的节点都能用「它之后的某次删除」解释。P0.4b 把规则搬进 `Tree` 时复用这套测试框架。
+- **模型**：上面这些规则先在 `crates/flowie-core/tests/sync_model.rs` 里用一个独立模型验证（2026-11-26，`383df44`）。3 个时钟有偏差的副本随机编辑、移动、删除、恢复、清除，乱序、重复、部分交换记录，最后全量同步；用 proptest 生成和收缩历史。断言：各端记录和视图一致、无环、不留在「同步中」、不丢记录、清除不被复活、被隐藏的节点都能用「它之后的某次删除」解释。P0.4b 把规则搬进 `Tree` 时复用这套测试框架。
 - **同一位置 rank 相同**：已经用 `then(a.cmp(b))` 按 ID 排序，结果确定。
 
 ### 3.5 图片
@@ -287,9 +287,9 @@ impl Engine {
 | P0.4a | 1.0 | 视图层：`Tree` 分成「记录」和「推导出的索引」两层，先只做可达性推导（§3.4） | 中 | 否 | — |
 | P0.5 | 1.0 | 软删除：加 `deleted_at`，去掉 `trash` 表和 `Writer::trash/untrash`；回收站改成查询被删除的子树根；搜索、链接、MCP 跳过不可达节点（§1 #2） | 大 | 是 | R1、P0.4a |
 | 迁移框架 | 1.0 | 在 `store::open` 里按 `PRAGMA user_version` 逐步迁移，迁移前把库复制成备份；取代「旧库改名放到一边」。从这里起格式冻结 | 小 | — | — |
-| P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4）。**已完成（`de49f9b`）**，现状见表下说明 | 中 | 否 | P0.4a |
-| P0.6 | 1.1 | `Change { id, before: Option<Node>, after: Option<Node> }` 改成按字段的补丁（`{ id, field, before, after }`，建行和删行单独表示）。撤销按字段应用，字段已被远端改过就跳过。outbox 的 `dirty_mask` 和按节点刷新界面也用这份补丁（§1 #6）。**已完成（`8580c47`）**：补丁在 `tree/change.rs`（`Change { id, edit: Create \| Remove \| Set { before, after } }`），星标不再进日志 | 中 | 否 | R1 |
-| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出。**已完成**：`c34e249`（HLC、字段时钟、format 6）、`7ffb1c4`（outbox、墓碑、写入顺序）、`dae08c9` 与 `20ac6cc`（解环和复活改用时钟） | 中 | 是（迁移） | R1 |
+| P0.4b | 1.1 | 推导层确定性地解环、处理孤儿、把缺父节点的放进「同步中」容器，都不写回；`break_cycles` 不再写 dirty（§1 #5，§3.4）。**已完成（`cb1539a`）**，现状见表下说明 | 中 | 否 | P0.4a |
+| P0.6 | 1.1 | `Change { id, before: Option<Node>, after: Option<Node> }` 改成按字段的补丁（`{ id, field, before, after }`，建行和删行单独表示）。撤销按字段应用，字段已被远端改过就跳过。outbox 的 `dirty_mask` 和按节点刷新界面也用这份补丁（§1 #6）。**已完成（`db9ed26`）**：补丁在 `tree/change.rs`（`Change { id, edit: Create \| Remove \| Set { before, after } }`），星标不再进日志 | 中 | 否 | R1 |
+| P0.7 | 1.1 | HLC（按进程分 actor）；`clocks`（含 `created` 的 HLC）/ `moved_from` / `sync_base` / `extra` / `local_seq` 列；`purged` 表；`nodes(parent)` 和 `nodes(local_seq)` 索引；`outbox` / `sync_state` 表；writer 在同一事务里写 outbox（§3.1 §3.2）。迁移时用 `ALTER TABLE` 加列，已有节点的时钟从 `modified` 推出。**已完成**：`d48cdcb`（HLC、字段时钟、format 6）、`97f77d9`（outbox、墓碑、写入顺序）、`72b5d09` 与 `cecde15`（解环和复活改用时钟） | 中 | 是（迁移） | R1 |
 
 **P0.4b 的现状与留给 P0.7 的事**（2026-11-26）：
 
