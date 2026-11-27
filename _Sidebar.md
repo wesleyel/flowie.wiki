@@ -1,18 +1,30 @@
+<!-- to:sidebar:start -->
 **[路线图首页](Home)**
 
-**进行中**
-- [下一阶段排期](Release-Plan)
-- [Linux 版（预览）](Linux)
-
-**待办**
-- [按节点同步](Per-Node-Sync)
-- [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+**桌面端、Linux 与用户反馈**
+- [反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries)
 - [用户反馈汇总](Feedback)
+- [Linux 版（预览）](Linux)
+- [桌面端、Linux 与用户反馈 TODO](TODO-desktop)
 
-**长期**
-- [反链条目](Backlink-Entries)
+**iOS 原生版与跨平台**
+- [iOS 原生版与跨平台 TODO](TODO-ios)
+- [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
-**已完成**
-- [系统托盘与关闭行为](System-Tray)
-- [页面标题滚动收起](Large-Title-Collapse)
+**排期与发布**
+- [下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan)
+- [排期与发布 TODO](TODO-release)
+
+**按节点同步**
+- [按节点同步：分层设计与核心规范](Per-Node-Sync)
+- [按节点同步 TODO](TODO-sync)
+
+**浏览器端**
+- [浏览器端 TODO](TODO-web)
+- [浏览器端（M4）](Web-Client)
+
+**归档**
+- [页面标题滚动收起（类 Apple 大标题）](Large-Title-Collapse)
 - [Agent MCP 批量操作](MCP-Batch)
+- [Windows / Linux 系统托盘与关闭窗口行为](System-Tray)
+<!-- to:sidebar:end -->

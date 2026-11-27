@@ -2,34 +2,227 @@
 
 > This wiki is Flowie's roadmap and design notes, written in Chinese and kept by the developer. Ideas and feedback are welcome in [Discussions](https://github.com/wesleyel/flowie/discussions); what shipped is in the [changelog](https://github.com/wesleyel/flowie/blob/main/CHANGELOG.md).
 
-这个 Wiki 是 Flowie 路线图和设计记录的唯一来源：一个条目一页，状态只记在本页。已发布的改动以 [CHANGELOG](https://github.com/wesleyel/flowie/blob/main/CHANGELOG.md) 为准，建议和反馈请发到 [Discussions](https://github.com/wesleyel/flowie/discussions)。
+这个 Wiki 是 Flowie 路线图和设计记录的唯一来源：按领域分片存放于嵌套目录（`release/`、`sync/`、`ios/`、`web/`、`desktop/`、`archive/`），任务状态由 `to` CLI 维护并自动同步至本页和侧栏。已发布的改动以 [CHANGELOG](https://github.com/wesleyel/flowie/blob/main/CHANGELOG.md) 为准，建议和反馈请发到 [Discussions](https://github.com/wesleyel/flowie/discussions)。
 
-## 进行中 · Now
+<!-- to:home:start -->
+## 桌面端、Linux 与用户反馈
 
-- [下一阶段排期](Release-Plan)：1.0 桌面三端已验收，数据库格式已冻结，发布 PR 已合并；随后推进同步、iOS 原生和浏览器
-- [iOS 原生版与跨平台解耦](iOS-Cross-Platform)：模拟器里已能离线编辑；2026-11-27 定下 v1 的范围和界面（UIKit 高密度大纲页、四个标签、最低 iOS 26），按[排期](Release-Plan)的「M3 剩余步骤」推进
-- [Linux 版（预览）](Linux)：本地版与打包已实现，Ubuntu ARM64 虚拟机验收通过，待随版本发布
+待办：[TODO-desktop](TODO-desktop)（未完成 7 / 已完成 5） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
 
-## 待办 · Next
+### 待办 · Next
 
-- [按节点同步](Per-Node-Sync)：每个字段一个 LWW 寄存器，Rust 引擎只写一份，每个平台一个 driver（自建 HTTP / CKSyncEngine / fetch）；P0 按 1.0 前后拆开
-- [用户反馈汇总](Feedback)：社区讨论与评测反馈的问题、性能压测与需求收集（Discussion #7 等）
+- [ ] 排查展开或删除大文档后内存不回落 (#18) `medium` `#feedback`
+  已建大文档时间/内存基准（`071312d`），撤销部分已优化（`171d218`、`92b3d2c`）；剩余工作：分别测量撤销栈、`Tree` 与界面排版缓存占用，评估是否按字节限制撤销栈或大导入后清栈。详见 [Feedback](Feedback)。
+- [ ] 修复超长备注无法滚动 (#19) `medium` `#feedback`
+  大型 Markdown 导入解析已修（`68d7ef3`）；剩余界面 bug：超长备注点开后在节点内和视口内都无法滚动。详见 [Feedback](Feedback)。
+- [ ] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 `low` `#linux`
+  Ubuntu 预览验收发现的已知问题，取消/确认功能正常，不阻塞发布（见 [Linux](Linux)）。
 
-## 长期 · Later
+### 长期 · Later
 
-- [反链条目](Backlink-Entries)：行内样式、隐藏指向当前页的链接、长条目折叠
+- [ ] 反链条目优化：行内样式、隐藏当前页链接、长条目默认 3 行折叠 `low` `#backlink`
+  详见 [Backlink-Entries](Backlink-Entries)：底部引用来源（`outline/rows.rs:120`）与引用弹窗（`overlays/popover.rs:242`）当前经 `markup::plain_text` 去掉了行内样式。
+- [ ] 全局快捷键呼出 Quick Capture 小窗（直接记入今天日记） `low` `#feedback`
+  社区功能许愿（Discussion #7），按规则记录待排期，未明确要求前不实现。
+- [ ] Linux 后续桌面环境与输入法兼容性覆盖 `low` `#linux`
+  待补覆盖：KDE、fcitx5、X11 XIM、原生 GPU 与分数缩放、缺 xdg-desktop-portal 路径（见 [Linux](Linux)）。
+- [ ] MCP `agent/tools.rs` 按需迁移调用 `flowie-doc` Op（R2） `low` `#refactor`
+  不阻塞任何里程碑，按需重构（见 [iOS §3.2](iOS-Cross-Platform)）。
 
-## 已完成 · Done
+<details>
+<summary>已完成记录（5 项）</summary>
 
-- [Windows / Linux 系统托盘与关闭行为](System-Tray)：关闭窗口时选择隐藏到托盘或直接退出（支持记住选择与设置项配置），Linux 无托盘时自动降级
-- [页面标题滚动收起](Large-Title-Collapse)：类 Apple 大标题
-- [Agent MCP 批量操作](MCP-Batch)：`batch` 工具，多条 `ids`
+- [x] Linux 预览版实现、打包与 Ubuntu ARM64 验收（2026-11-26） `#linux`
+  完成 Wayland 客户端装饰兜底、MCP socket 迁至 `$XDG_RUNTIME_DIR`、IBus 中文组字验证、tar.gz 与 AppImage 打包（含 `.desktop` 与 `.flowie` MIME）；Ubuntu 24.04 ARM64 预览验收通过（见 [Linux](Linux)）。
+- [x] 社区反馈（Discussion #7）已修复与已处理项汇总（2026-11-26，基线 `70de32d`） `#feedback`
+  - 代码块粘贴多行被拆成多节点（[#11](https://github.com/wesleyel/flowie/issues/11)，`aa51d05`）
+  - 搜索过滤后复制/剪切/删除带上隐藏子节点（[#12](https://github.com/wesleyel/flowie/issues/12)，`9ed3107`）
+  - 视口最后一行回车新行未滚入可见区（[#13](https://github.com/wesleyel/flowie/issues/13)，`7f39199`，未界面实测）
+  - 正文 `Paragraph` 回车变回 `Bullet`（[#14](https://github.com/wesleyel/flowie/issues/14)，`d572fcb`）
+  - 中文顿号 `、` 唤起斜杠菜单（[#15](https://github.com/wesleyel/flowie/issues/15)，`70ee5e8`）
+  - 超大文档滚动条跳动：先以估计平均行高预填（[#16](https://github.com/wesleyel/flowie/issues/16)，`5c91efc`），随后补齐全行高度映射滚动条与增量同步（`4fce593`、`50ed36a`、`6f9e7f3`）
+  - 清空回收站后执行 `VACUUM` 回收体积（[#17](https://github.com/wesleyel/flowie/issues/17)，`8ad52e3`）
+  - 大文档导入撤销栈内存优化（[#18](https://github.com/wesleyel/flowie/issues/18) 撤销部分，`171d218`）
+  - 大型 Markdown H4–H6 与标题下段落误入备注（[#19](https://github.com/wesleyel/flowie/issues/19) 导入部分，`68d7ef3`）
+  - 内容区最大宽度三档设置与快捷键（`88475db`）
+  - Windows README 说明保持简洁不写内存细节（已核对关闭）
+- [x] Windows / Linux 系统托盘与关闭窗口行为 `#desktop`
+  支持关闭窗口选择隐藏到托盘/直接退出并记住偏好，无托盘自动降级（`4f8b4f8`、`bb44d41`、`72f7801`，见 [System-Tray](System-Tray)）。
+- [x] 页面标题滚动收起（类 Apple 大标题） `#desktop`
+  大标题随滚动收起为两行吸顶面包屑（`9d4ded6`，见 [Large-Title-Collapse](Large-Title-Collapse)）。
+- [x] Agent MCP 批量操作 `#desktop`
+  新增原子 `batch` 工具及多 `ids` 支持（`bec40e2`，见 [MCP-Batch](MCP-Batch)）。
+
+</details>
+
+## iOS 原生版与跨平台
+
+待办：[TODO-ios](TODO-ios)（未完成 11 / 已完成 10） · 文档：[iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+
+### 进行中 · Now
+
+- [ ] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
+  1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
+  2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
+  `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
+- [ ] iOS 真机实测、TestFlight 与 App Store 上架 `high` `#ios-v1` `#manual`
+  App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。
+  剩余：真机联调（含 iCloud 同步，见 [TODO-sync](TODO-sync)）、`scripts/package-ios.sh --upload` 传 TestFlight、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。
+  定价与地区安排见本地私有笔记 `_private/iOS-Launch.md`（不公开推送）。
+
+### 待办 · Next
+
+- [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
+  汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
+  - [ ] 滑动手势（左滑完成、右滑删除）与底部撤销 toast `medium` `#ios-v1`
+  - [ ] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
+  - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
+  - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
+  - [ ] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
+  - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
+  - [ ] iPad 侧栏与硬件键盘专项实测 `low` `#ios-v1`
+
+### 长期 · Later
+
+- [ ] iOS 1.1 增强功能 `low` `#ios-1.1`
+  分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）、AppEntity / IndexedEntity Intent（打开页面、搜索）、Spotlight 与 Handoff、页面底部只读反链、键盘工具栏 Aa 格式菜单。
+
+<details>
+<summary>已完成记录（10 项）</summary>
+
+- [x] M3 地基：UniFFI、FlowieKit、XCFramework 与模拟器首跑（2026-11-27） `#ios-v1`
+  `flowie-ffi`（`0bd0696`）+ `scripts/ffi-swift-smoke.sh`；`apple/FlowieCloudKit` 初始包（`629dffe`）；合并为 `apple/FlowieKit` 并新增可编 macOS 的 `FlowieUI` 与 `ui-check`（`6842794`）；缩进/反缩进与边打边存（`1fc33af`）；`scripts/build-ios-ffi.sh` 产出 `FlowieFFI.xcframework`（`4552dbb`）；Tuist 工程 `apple/FlowieApp`（`3d89a82`）。iOS 27.2 模拟器实测增删改缩进撤销及 `kill -9` 持久化通过。
+- [x] M3 iOS v1 产品范围与高密度界面定稿（2026-11-27） `#ios-v1`
+  重度用户、信息密度、iOS 平台、技术可行性、市场五角色两轮讨论拍板，推翻早期 SwiftUI List 原型，确定 UIKit 高密度大纲页、四标签、最低 iOS 26 与发布门槛（见 [iOS §2、§4、§8](iOS-Cross-Platform)）。
+- [x] M3 Step 1：按键语义下沉、iOS 回车/退格与坏库保护（2026-11-27） `#ios-v1`
+  回车拆行与行首退格合并下沉至 `flowie-doc::keys` 并切换桌面调用（`5d3d7e4`，500 组树与光标对照一致）；FFI 与 `OutlineStore` 接入并关闭智能引号/破折号、保护拼音组字（`9efaa2e`）；坏库/过新库改显中英文错误页而不删改原库（`547d5f1`）。模拟器实测全部通过（含 format 99 原库字节一致保护）。
+- [x] M3 Step 2：UTF-16 换算与 FFI 返回 `EditOutcome`（2026-11-27） `#ios-v1`
+  `flowie-doc::utf16`（`3134652`，桌面同步切换）与 `Workspace::tracked` / `EditOutcome` + `rows(ids)`（`d7dc174`）；打字仅替换单行，结构变化才重读整页，撤销还原光标。2 万行 release 基准：`page()` ~5 ms、`set_text + rows()` ~60 µs。模拟器与 `ui-check` 通过（已知限制：`page()` 暂不登记镜像虚拟 ID）。
+- [x] M3 Step 3：UIKit 高密度大纲页、键盘工具栏与 App Group 迁库（2026-11-27） `#ios-v1`
+  FFI 新增上移/下移（`c7feff2`）；大纲页改 `UICollectionView` plain 列表 + diffable data source + 每行 `UITextView`、20pt 圆点槽位与折叠环、深层缩进上限（正文 ≥55%）与深度数字/引导线、同步 `onChange` 焦点迁移修复连按回车问题、8 格键盘工具栏（`6714ae0`）；库迁至 App Group `group.flowie.spokey.cn` 且最低系统升 iOS 26（`6d51f27`）。iPhone Air 模拟器实测默认字号一屏 29 行、12 层嵌套与旧库原子搬迁均通过（截图 `shots/step3/`）。
+- [x] M3 Step 4：四标签外壳、日记、导航、搜索与启动规则（2026-11-27） `#ios-v1`
+  `flowie-doc::find` 下沉查找/搜索/复制链接并切换桌面（`7c0fec6`）；FFI 补齐日记、折叠、移动到、隐藏已完成、星标、搜索、最近删除恢复（`33d5507`）；iOS `TabView` 四标签、每页 `PageModel`、NavigationStack 压栈与 `navigationSubtitle` 面包屑、不建空日记页、一小时/跨天启动规则、设置 sheet 与 sandbox 自建入口（`0da5609`）。模拟器全流程通过（截图 `shots/step4/`；已知：`Tab(role: .search)` 搜索框固定搜索页顶部、`is:new` 无导入不生效）。
+- [x] M3 Step 5：行内样式渲染、镜像编辑、备注页与图片占位（2026-11-27） `#ios-v1`
+  复用 Rust `markup::parse` + UTF-16 渲染富文本、长链接截断约 28 字符、`flowie:` 跳转与仅允许 HTTP(S) 外链、等宽公式原文、镜像子行回写、独立撤销的多行备注页、按 `blobs` 宽高异步加载图片不跳动（`0a33747`）。模拟器浅/深色及缺图占位（102×64 / 85×64 / 96×64 pt）验收通过（截图 `shots/step5/`）。
+- [x] M3 Step 6：速记 App Intent、控制中心扩展与后台 flush（2026-11-27） `#ios-v1`
+  `flowie-doc::capture` 与 FFI `journal_append` / `journal_capture` 复用末尾空行与确定性 ID（`3119bfe`）；`AddToJournal` / `WriteInJournal` Intent、中英文 App Shortcut、主屏快捷操作、不链 Rust 的 `JournalControl` WidgetKit 扩展、进后台/非活跃先 `end_edit` 再 `flush`（`46eea40`）。模拟器聚焦搜索、控制中心、主屏快捷操作及 `kill -9` 验收通过（截图 `shots/step6/`）。
+- [x] M3 Step 7：iOS CloudKit 同步接入（2026-11-27） `#ios-v1` `#cloudkit`
+  见 [TODO-sync](TODO-sync) P4 记录（`af38e25`、`ebe3df7`）。未登录 Apple ID 的模拟器启动不崩溃并正确提示「iCloud 同步：未登录」（截图 `shots/step7/`）。
+- [x] M3 Step 8a：iOS App 图标、自动签名、生产 entitlements 与打包脚本（2026-11-27） `#ios-v1`
+  生成常规/深色/着色三变体 App 图标（`scripts/make-icon.swift --ios`），`Project.swift` 接入主 App 与 `JournalControl` 扩展自动签名、Debug/Release 区分 CloudKit Development/Production 与推送环境、打包隐私清单与 arm64 要求（`533212c`）；新增 `scripts/package-ios.sh` 自动归档导出并校验 `.ipa`，加 `--upload` 从干净工作区上传 App Store Connect（`1af95a1`）。
+
+</details>
+
+## 排期与发布
+
+待办：[TODO-release](TODO-release)（未完成 1 / 已完成 3） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan)
+
+### 进行中 · Now
+
+- [ ] Mac App Store 正式版上架（由维护者明确确认后执行） `medium` `#release` `#manual`
+  在维护者明确确认之前，不增加 App Store build ID、不上传、不送审，也不自动上架。
+  带 CloudKit 的 Mac App Store 版同时是 iOS v1 的发布门槛（见 [Release-Plan](Release-Plan) §3.11、[iOS §8](iOS-Cross-Platform)）。
+
+<details>
+<summary>已完成记录（3 项）</summary>
+
+- [x] M0 1.0.0 桌面三端验收结案（2026-11-26） `#m0` `#release`
+  [PR #10](https://github.com/wesleyel/flowie/pull/10) [CI](https://github.com/wesleyel/flowie/actions/runs/45779682788) 通过，三端独立测试库验收结案，`BASELINE` 冻结为 5、`MIGRATIONS` 保持为空：
+  - macOS（Apple Silicon 实机）：首启教程、编辑排序、确定性日记、星标、软删除与恢复、撤销/重做、重启持久化、永久删除取消/确认、过新库横幅不插教程、旧 RC 库保留原数据。未覆盖中文输入法、拖拽及文件对话框。
+  - Windows 11 ARM64（UTM 运行 x64，CI 包 `711bc26`）：GUI 启动正常（DirectX 着色器崩溃不再复现）、首启教程、MCP 命名管道、编辑/嵌套/排序、日记、软删除与重启持久化通过；原生 Windows ARM64 不在 1.0 范围。
+  - Ubuntu 24.04 LTS ARM64（UTM，`ebee55c`）：tar.gz 与 AppImage 启动、教程、编辑排序、日记星标、废纸篓、重启、过新库保护、MCP 读写、嵌套 GNOME Wayland 窗口按钮与 IBus 组字上屏通过。
+- [x] 1.0.0 合并、GitHub Release 与 Homebrew 发布（2026-11-26） `#m0` `#release`
+  PR #10 [最终 CI](https://github.com/wesleyel/flowie/actions/runs/45786047957) 通过并合并到 `main`（`6fb0dbe`），官网已从 `main` 部署。
+  推送 `v1.0.0` 标签由[发布工作流](https://github.com/wesleyel/flowie/actions/runs/45788358082)在三端包与冒烟测试通过后公开 GitHub Release 并更新 Homebrew（Homebrew 跟随最新已发布版本，含 RC）。
+- [x] 1.0.1 发布与长文档滚动/性能/格式兼容加固（2026-11-26–27） `#release`
+  发布 `v1.0.1`（`ef4cfc4`）：补齐长文档全行高度映射滚动条（`4fce593`、`50ed36a`、`6f9e7f3`）、大子树无动画折叠（`0c18515`）、大纲性能与内存基准（`071312d`）、数据库格式快照与 `min_reader` 兼容性 CI 检查（`035a6df`、`0203ce9`、`2fedd46`、`3627bca`、`1ffc0b9`）及 App Store 开源声明 `CDLA-Permissive-2.0` 修复（`703c15c`）。
+
+</details>
+
+## 按节点同步
+
+待办：[TODO-sync](TODO-sync)（未完成 5 / 已完成 8） · 文档：[按节点同步：分层设计与核心规范](Per-Node-Sync)
+
+### 进行中 · Now
+
+- [ ] Mac + iPhone 真机 Development 环境 CloudKit 联调 `high` `#cloudkit` `#manual`
+  前提：完成 Apple 开发者后台 App Group / 扩展 App ID 配置（见 [TODO-ios](TODO-ios)）；Mac 端已支持 `scripts/package-appstore.sh --dev`（`3c8f02e`）打开发签名包对接 CloudKit Development。
+  验收矩阵：首次同步、两边同时编辑、离线后合并、同一天日记只有一页、换账户重发；验证 Mac 端静默推送与每分钟轮询兜底。
+- [ ] 在 CloudKit Dashboard 核对 schema 并部署到 Production `high` `#cloudkit` `#manual`
+  核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
+- [ ] 打包上线带 iCloud 的 Mac App Store 版 `high` `#cloudkit` `#manual`
+  使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
+
+### 长期 · Later
+
+- [ ] iCloud 图片文件同步（新增 `Blob` CKRecord） `low` `#cloudkit` `#p5`
+  当前 iCloud 仅同步文本与元数据，另一端图片显示占位图；后续新增只增的 `Blob`（`CKAsset`）记录类型部署到 CloudKit。
+- [ ] 同步 P5 增强项（按需排期） `low` `#p5`
+  候选项：以 `sync_base` 为共同祖先的三方文本合并（diff3）、自建端到端加密（E2EE，信封已预留 `enc` 字段）、Docker 镜像与对外自建部署文档、服务端 blob GC、分享包导入状态（`imports`）同步、共享子树（独立 zone）、文件夹 driver。
+
+<details>
+<summary>已完成记录（8 项）</summary>
+
+- [x] M1 树语义收敛模型与推导层 P0.4b（2026-11-26） `#m1`
+  独立收敛模型（`708bdf6`，`crates/flowie-core/tests/sync_model.rs`）修正了三处核心设计：`position` 带 `from` 供解环、清除使用墓碑集合、`新增优先` 仅看未删除子节点 `created`。
+  P0.4b（`f96b7ea`）在 `Tree` 推导层（`index.moved`、`index.revived`）完成解环、复活与缺父节点等待，一律不写回；随后合并评审修复（`a0652ef`）。
+- [x] P0.6 按字段补丁与撤销/内存优化（2026-11-26–27） `#m1`
+  `tree/change.rs` 改为按字段补丁（`d10f83f`），撤销仅在字段仍等于 `after` 时写回，星标不进撤销日志。
+  rebase 到 1.0.1 后补三项性能/内存优化：撤销步骤按字段合并且新建只记父节点（`92b3d2c`，五本小说导入撤销步骤降到 0.7 MB）；删除不再全量重推导（`0a28e3d`，移到废纸篓回到 2.3 ms）；未单改字段前节点共用时钟（`7e3e698`，树内存从 15.9 MB 降到 12.8 MB）。
+- [x] P0.7 HLC、format 6 迁移、outbox 与带时钟墓碑（2026-11-26） `#m1`
+  落地 HLC 与字段时钟、format 6 迁移（`85e7981`）、outbox 与 `purged(id, at)` 墓碑（`c917899`）、解环与复活改用 HLC（`4b4f49d`、`d1d3774`）。
+  关键定案：墓碑带时钟（晚于清除时钟的写入可复活，保撤销合并与离线编辑）；`dirty_mask` 用 `hlc::Reg` 位（第 15 位 `REMOVED`）；进程 actor 存 `actor.app`（0 留给旧数据推导）。
+- [x] P1 同步引擎与三设备真实 Tree 收敛测试（2026-11-26） `#m1`
+  完成 `flowie-sync` 线上格式与合并（`b948ea6`）、引擎与 `MemoryServer` 三设备真实 `Tree` 收敛测试（`f2d4ed2`）、`Workspace` 作为 `RecordStore` 落盘（`70e74b7`）。
+  关键定案：发送「本地 ⊔ base」防覆盖（`tests/no_overwrite.rs`）；`bases(id, etag, record)` 独立建表以保留已删除记录；仅当本地包含于已发送记录时才清 outbox。
+- [x] P2 自建同步服务器与 HTTP driver（2026-11-26） `#m1`
+  实现 `crates/flowie-server`、桌面 HTTP driver（`ureq`，信任系统证书）、长轮询，以及双数据库 `Workspace` 经服务器跨重启同步的端到端测试（`22d8e7c`）。
+- [x] P3 桌面同步 UI、冲突副本与端到端实测（2026-11-27） `#m1`
+  完成编辑中行暂存远端修改与崩溃基线补回（`9cfb865`）、双线程 `SyncDriver`（`39f6ffe`）、设置 → 同步与顶栏图标、首次同步 `VACUUM INTO` 快照、丢弃未动教程、App Store `network.client` 权限、隐私政策与 `docs/sync.md`（`d61693a`）、图片同步（`3cd3055`）、冲突副本记录（`1fd6b5d`）与找回界面（`fe4195a`）、beta 标注（`b0d6430`）、`Prefs` 偏好同步 `saved_searches`（`a8f6dc5`）、「从服务器重新开始」（`343c2a2`）及令牌输入框折行修复（`1c1d415`）。
+  两台真实实例连本地服务器验证通过：仅留一份教程，MCP 写入数秒同步到另一端。
+- [x] P4 CloudKit 账号侧与双端代码落地（2026-11-27） `#m2` `#cloudkit`
+  账号侧：已建容器 `iCloud.flowie.spokey.cn`，App ID `flowie.spokey.cn` 已开 iCloud（CloudKit）与推送，Mac App Store profile 已重签带容器。
+  代码侧：换后端时整份入 outbox 重发 + `flowie-doc::NativeSync` + 假 CloudKit 后端测试（`af38e25`）；iOS `FlowieCloudKit` 解耦为 `CloudSyncHost` 协议、`CloudController` 与静默推送（`ebe3df7`）；Mac `crates/flowie-cloudkit` + 设置页三段切换 + `package-appstore.sh` 权限注入 + x86_64 Swift 链接通过（`867d4be`）。
+  已知限制：无真机与带 CloudKit 开发签名，尚未与真实 iCloud 通信；单条超 1 MB 存不上；图片暂不同步。
+- [x] Mac 开发签名包与 App Store 打包修复（2026-11-27） `#m2` `#cloudkit`
+  `appstore/macos/about.toml` 接受 `CDLA-Permissive-2.0` 修复 `ThirdPartyNotices.txt` 生成中断（`703c15c`）；`scripts/package-appstore.sh --dev` 支持 Apple Development 自动签名并指向 CloudKit Development 环境，供 Mac + iPhone 联调（`3c8f02e`）。
+
+</details>
+
+## 浏览器端
+
+待办：[TODO-web](TODO-web)（未完成 3 / 已完成 4） · 文档：[浏览器端（M4）](Web-Client)
+
+### 待办 · Next
+
+- [ ] 浏览器内上传图片 `medium` `#m4` `#web`
+  当前已支持显示同步过来的图片（`f000c5b`），尚未支持在浏览器端上传新图片到自建服务器。
+- [ ] 浏览器内备注编辑 `medium` `#m4` `#web`
+  补齐节点备注查看与编辑交互。
+- [ ] 浏览器内拖动排序 `low` `#m4` `#web`
+  补齐浏览器大纲拖拽重排，与桌面结构操作对齐。
+
+<details>
+<summary>已完成记录（4 项）</summary>
+
+- [x] M4 第一步：wasm 核心与 `sqlite-wasm-rs` 联调验证（2026-11-27） `#m4` `#web`
+  验证 rusqlite 0.43 通过 `sqlite-wasm-rs` 在 `wasm32` 可用（构建需 rustup llvm-tools 的 `llvm-ar`）；`flowie-core` 无 `writer-thread` 时切为逐条 inline writer，`flowie-doc` 拆分 `native` feature（`35d9abf`）；`flowie-wasm` + `web/` + `flowie-server serve --web` 在内置浏览器与桌面双向实时同步验证通过（`5c635e2`）。
+- [x] M4 Web Worker 与 OPFS 持久化（2026-11-27） `#m4` `#web`
+  大纲与同步迁入 Web Worker，SQLite 经 `sqlite-wasm-vfs` sahpool 持久化至 OPFS（`5810631`），实测断开服务器刷新页面数据仍在。
+- [x] M4 TypeScript 界面与桌面一致键盘交互（2026-11-27） `#m4` `#web`
+  页面、Worker 与 fetch driver 迁至 `web/src` 按 `wasm-bindgen` 类型检查（`1156a6f`）；支持页面缩放与地址栏后退、面包屑、折叠及 Enter / Tab / Shift-Tab / Backspace / 方向键。
+- [x] M4 搜索、星标、日记、撤销、图片显示与离线 PWA 缓存（2026-11-27） `#m4` `#web`
+  补齐搜索、星标、今天日记与撤销（`3073351`）、图片显示（`f000c5b`）、Service Worker 与 Web Manifest（`741b9da`）；无头 Chrome 实测停服后可离线打开 OPFS 大纲。
+
+</details>
+
+> 由 `to` 自动同步 · 未完成 27 项 · 已完成 30 项
+<!-- to:home:end -->
 
 ## 维护约定
 
-- **状态**有四种：进行中、待办（已决定做，还没开始）、长期（设计中，还没排期）、已完成。状态只体现在本页的分组里，条目页里不重复写；改状态就是把那一行移到另一组。
-- **新想法**：先讨论清楚，再新建一页，加进「待办」或「长期」。除非明确说要做，否则只记录不实现。
-- **页面名**用英文、单词首字母大写、连字符分隔（如 `Per-Node-Sync`），它就是页面的网址，建好后不要再改；页面正文用中文，第一行是中文标题。页面之间用 `[文字](Page-Name)` 互相链接，不带 `.md`。
-- **做完**的条目移到「已完成」，页面保留，作为当时的设计记录。
-- **编辑方式**：在主仓库的 `docs/roadmap/`（Wiki 的本地克隆，主仓库不跟踪它）里修改、提交，然后推送。推送 Wiki 不会触发 CI，也不会在主仓库留下提交。
-- 侧栏是 `_Sidebar.md`，加页面时一并更新。
+- **任务管理（`to` CLI）**：在主仓库任意目录直接运行 `to open` / `to ls --json` / `to show <ref>` / `to add` / `to edit` / `to done` / `to archive`（通过仓库根 `.to` 指向 `docs/roadmap`）。写入操作会自动同步 `Home.md` 与 `_Sidebar.md`。
+- **新想法**：先讨论清楚，再通过 `to add` 记录到对应 scope，必要时补设计文档。除非明确说要做，否则只记录不实现。
+- **页面命名**：设计页用英文首字母大写加连字符（如 `Per-Node-Sync`），建好后不改名以保持 GitHub Wiki URL 与代码 `wiki: Page §n` 注释稳定；页面间用 `[文字](Page-Name)` 链接（不带 `.md`）。
+- **归档**：已完成的阶段性任务保留在各 scope 的 `已完成 · Done` 折叠区中，定期用 `to archive` 归入 `Archive.md`；已完成的功能设计页移入 `archive/` 保留。
+- **提交方式**：在 `docs/roadmap/`（Wiki 本地克隆，主仓库 `.git/info/exclude` 忽略它及本地 `.to`）里提交并推送；`_private/` 仅留本地，绝不推送。
