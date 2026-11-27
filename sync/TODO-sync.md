@@ -8,6 +8,7 @@
   2026-11-27 用户在 Mac（`package-appstore.sh --dev`）与 iPad（Xcode 开发签名）上实测双向同步通过。
 - [ ] 在 CloudKit Dashboard 核对 schema 并部署到 Production @high #cloudkit #manual
   核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
+  2026-11-27 已从 Development 删掉排查 HTTP 500 时留下的测试类型 `Probe`；Development 对 Production 的差异只剩 `Record`（`envelope ENCRYPTED STRING`），核对无误，待打磨完成后由维护者部署。
 - [ ] 打包上线带 iCloud 的 Mac App Store 版 @high #cloudkit #manual
   使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
 
