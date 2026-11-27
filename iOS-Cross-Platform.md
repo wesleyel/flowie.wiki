@@ -1,6 +1,6 @@
 # iOS 原生版与跨平台解耦
 
-状态：草案（2026-11-26 按[下一阶段排期](release-plan.md)重写）。这次重写改了两件事：iOS 从 GPUI 改成原生界面；旧方案里的 `flowie-session` 大重构裁成了 `flowie-doc`。
+状态：草案（2026-11-26 按[下一阶段排期](Release-Plan)重写）。这次重写改了两件事：iOS 从 GPUI 改成原生界面；旧方案里的 `flowie-session` 大重构裁成了 `flowie-doc`。
 
 目标有两个：
 - 推出精简的 iOS 原生版：离线可用，能速记、能查阅、能同步。
@@ -109,7 +109,7 @@ flowie-wasm      最后做：在 Web Worker 里跑 core[store] + sync + doc
 - `main.rs` 的打开流程：`store::open`、load、`Writer::spawn`。
 - `outline/history.rs` 的提交路径：`commit_with_imports_and_trash`，即 History、`take_dirty`、Writer、trash。
 
-P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，就只需要改一次（见[同步 §7.1](per-node-sync.md)）。
+P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，就只需要改一次（见[同步 §7.1](Per-Node-Sync)）。
 
 **Op**（iOS 用到哪个，搬哪个，桌面端在同一个 commit 里改为调用）：
 
@@ -161,7 +161,7 @@ P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，
   - `cargo check -p flowie-core -p flowie-sync --no-default-features --target wasm32-unknown-unknown`；
   - 在 macOS runner 上跑 `cargo check -p flowie-ffi --target aarch64-apple-ios`。
 - 兜底检查：`cargo tree -p flowie-doc -e normal` 的输出里不能出现 gpui。
-- 时间和随机数由调用方注入，见[同步 §4](per-node-sync.md)。
+- 时间和随机数由调用方注入，见[同步 §4](Per-Node-Sync)。
 
 ## 4. iOS 界面与交互
 
@@ -181,9 +181,9 @@ P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，
 - **数据库位置**：从第一天起就放在 App Group 容器里，以后加扩展不用搬家。
 - **App Intent**（v1）：在主 App 进程里直接调 `JournalAppend`，不涉及多进程写库。
 - **分享扩展**（iOS 1.1，上线后大约 4 周）：扩展把内容写进一个 inbox 文件，主 App 回到前台或后台刷新时导入。这样就不用多个进程同时写 SQLite，也不会遇到 `0xdead10cc`。
-- **小组件**：以后再做，只读，届时用 `local_seq`（见[同步 §6](per-node-sync.md)）。
+- **小组件**：以后再做，只读，届时用 `local_seq`（见[同步 §6](Per-Node-Sync)）。
 - **生命周期**：进入后台前先 `end_edit`，再 `flush`，结束写事务，不持有文件锁。
-- **后端**：CloudKit 通过 Swift 包 `FlowieCloudKit` 接入，和 macOS 共用（[同步 §5.2](per-node-sync.md)）。自建服务器用 Rust 现有的 HTTP driver，前台拉取加 BGAppRefresh，标 beta。
+- **后端**：CloudKit 通过 Swift 包 `FlowieCloudKit` 接入，和 macOS 共用（[同步 §5.2](Per-Node-Sync)）。自建服务器用 Rust 现有的 HTTP driver，前台拉取加 BGAppRefresh，标 beta。
 - **App Review**：
   - Rust 静态库和自带的 SQLite 都没有问题。
   - 隐私清单复用 macOS 的。

@@ -1,6 +1,6 @@
 # 按节点同步：分层设计与实施计划
 
-状态：已定稿。2026-11-26 初稿；同日按[下一阶段排期](release-plan.md)二次修订。二次修订改了这几处：
+状态：已定稿。2026-11-26 初稿；同日按[下一阶段排期](Release-Plan)二次修订。二次修订改了这几处：
 
 - iOS 改成原生界面。
 - 删掉统一的 `Remote` trait，改成每个平台一个 driver。
@@ -80,7 +80,7 @@
 - 这个 trait 由 `flowie-doc` 的 `Workspace` 实现，不直接对接 SQLite：远端记录要同时进内存里的 `Tree` 和 Writer 的事务。driver 驱动引擎时，把 Workspace 作为存储传进去。
 - `flowie-server` 只依赖 `flowie-sync::wire`。
 - CloudKit 的 Swift 包在 macOS 上由 `flowie-cloudkit` crate 链接（§5.2）。
-- crate 全图见 [iOS 原生版与跨平台解耦](ios-cross-platform.md) §3。
+- crate 全图见 [iOS 原生版与跨平台解耦](iOS-Cross-Platform) §3。
 
 ## 3. L0 / L1：数据模型与合并规则
 
@@ -223,7 +223,7 @@ impl Engine {
   - 它只作为 `cfg(target_os = "macos")` 的依赖，并放在一个默认关闭的 feature `cloudkit` 后面；build.rs 跑 `swift build` 编出静态库，链进 GPUI 二进制。
   - Windows 和 Linux 根本不会解析到它；平时的 clippy 和 test 不开这个 feature，只有 App Store 打包和 macOS 上的一个 CI job 开。
 - `objc2-cloud-kit` 直接调用的方案不再考虑。
-- **技术验证**（2–3 天，1.0 开发期并行，通过标准见[排期 §4](release-plan.md)）：重点是 Swift 调用的 UniFFI 符号链进 Rust 二进制后不被裁掉、回调线程，以及 Developer ID 签名的构建能否通过 provisioning profile 拿到 CloudKit。
+- **技术验证**（2–3 天，1.0 开发期并行，通过标准见[排期 §4](Release-Plan)）：重点是 Swift 调用的 UniFFI 符号链进 Rust 二进制后不被裁掉、回调线程，以及 Developer ID 签名的构建能否通过 provisioning profile 拿到 CloudKit。
 - 签名与 entitlements：
   - 需要 `com.apple.developer.icloud-container-identifiers`、`com.apple.developer.icloud-services = CloudKit`、`com.apple.developer.aps-environment`，同时需要 provisioning profile。
   - 改动点在 `appstore/macos/Flowie.entitlements` 和 `scripts/package-appstore.sh`。
@@ -246,7 +246,7 @@ impl Engine {
   - 拉取结果交给 UI 线程。
 - **远端变更怎么进 UI**：`Workspace::apply_remote(records) -> ChangeSet`，底层调 `Tree` 上的同名方法。
   - 它更新索引和 revision，但**不进 journal、不进 undo、不写 outbox**，只标记 dirty 等待落盘。
-  - `ChangeSet` 和本地 Op 的 `Outcome` 是同一个类型 `{changed_ids, structure_changed, focus}`（见 [iOS 原生版与跨平台解耦](ios-cross-platform.md) §3.2），GPUI 和 iOS 的 diffable data source 都只走这一条按节点刷新的路径。
+  - `ChangeSet` 和本地 Op 的 `Outcome` 是同一个类型 `{changed_ids, structure_changed, focus}`（见 [iOS 原生版与跨平台解耦](iOS-Cross-Platform) §3.2），GPUI 和 iOS 的 diffable data source 都只走这一条按节点刷新的路径。
   - 一批记录先全部写进记录层，最后只重新推导一次视图（首次同步时会连续来很多批）。
 - **正在编辑的那一行被远端改了**：
   - 编辑器里的缓冲以本地为准，失焦时再按字段合并（复用 `7091bf6` 里保留待提交编辑的逻辑）。
@@ -281,7 +281,7 @@ impl Engine {
 | # | 版本 | 内容 | 规模 | 改格式 | 依赖 |
 |---|---|---|---|---|---|
 | P0.1 | 1.0 | 确定性 ID：日记根、日记页、日记页空行。日记全部按 ID 查找，删掉 meta `journal`。`journal_root` / `ensure_day` / `day_id(date)` 从 `outline/journal.rs` 搬进 `flowie-core`，不依赖 GPUI（iOS 的 App Intent 要用）。教程改成本机 meta 记根 ID（§1 #3 #4 #9 #10） | 小 | 否 | — |
-| R1 | 1.0 | 新建 crate `flowie-doc`，抽出 `Workspace`：`main.rs` 的打开流程（`store::open`、load、`Writer::spawn`）加 `outline/history.rs` 的提交路径（`commit_with_imports_and_trash`：History、`take_dirty`、Writer、trash）。`Outline` 改为持有 `ws`，行为不变，限时 3 天。同时做：`deny.toml` 的 wrappers、core 拆 `store` / `writer-thread` 两个 feature、时间注入、wasm CI 检查（见 [iOS 原生版与跨平台解耦](ios-cross-platform.md) §3） | 小 | 否 | P0.1 |
+| R1 | 1.0 | 新建 crate `flowie-doc`，抽出 `Workspace`：`main.rs` 的打开流程（`store::open`、load、`Writer::spawn`）加 `outline/history.rs` 的提交路径（`commit_with_imports_and_trash`：History、`take_dirty`、Writer、trash）。`Outline` 改为持有 `ws`，行为不变，限时 3 天。同时做：`deny.toml` 的 wrappers、core 拆 `store` / `writer-thread` 两个 feature、时间注入、wasm CI 检查（见 [iOS 原生版与跨平台解耦](iOS-Cross-Platform) §3） | 小 | 否 | P0.1 |
 | P0.2 | 1.0 | meta 拆成本机和同步两类；星标改成节点字段 `star`（§1 #7 #8） | 小到中 | 是 | — |
 | P0.3 | 1.0 | rank 改成字符串分数索引，删掉 `renumber`。改 `tree/`、`structure.rs`、`package/import`/`merge`（分享包导入时 rank 是重新算的，包格式不受影响）。字母表按 ASCII 顺序（`0-9A-Za-z`），保证 SQLite 默认的 BINARY 排序和 Rust 的字节序一致（§1 #1） | 中 | 是 | — |
 | P0.4a | 1.0 | 视图层：`Tree` 分成「记录」和「推导出的索引」两层，先只做可达性推导（§3.4） | 中 | 否 | — |
@@ -338,7 +338,7 @@ impl Engine {
 
 ## 9. 与 iOS 原生版 / 跨平台的对齐（二次修订）
 
-对照 [iOS 原生版与跨平台解耦](ios-cross-platform.md)：iOS 用 SwiftUI + UIKit 原生界面，经 UniFFI 调 `flowie-doc`；浏览器是 TS 界面加 wasm 核心。
+对照 [iOS 原生版与跨平台解耦](iOS-Cross-Platform)：iOS 用 SwiftUI + UIKit 原生界面，经 UniFFI 调 `flowie-doc`；浏览器是 TS 界面加 wasm 核心。
 
 | 设想 | 对同步的要求 | 落到哪里 |
 |---|---|---|
