@@ -1,6 +1,6 @@
 # iPad 双栏滑动页面
 
-状态：设计稿（2026-11-27），目标 iOS 1.1。来源：开发者 iPad 实测反馈，以及发版、体验、技术三方两轮讨论。
+状态：已实现（2026-11-28，ios:27–29；ios:30 待真机实测），目标 iOS 1.1。来源：开发者 iPad 实测反馈，以及发版、体验、技术三方两轮讨论。
 
 ## 0. 结论先行
 
@@ -67,3 +67,12 @@
 4. 按窗口保存与恢复历史，真机实测（浮动键盘、硬件键盘、Stage Manager）。约 1.5 天。
 
 后续（1.2）：在两栏之间**拖动圆点来移动节点**（`UICollectionViewDragDelegate`），这是 iPad 上整理大纲最自然的方式，可以替代「移动到…」；另外支持「在新窗口打开」（`UIScene`），每个窗口一份历史。
+
+## 7. 实现备注（2026-11-28）
+
+- 模型：`apple/FlowieKit/Sources/FlowieUI/PageHistory.swift`（`PageRef`、`PageEntry`、`PageHistory`，纯 Swift，`ui-check` 里有单测）。条目除页面外还带 `opener`（打开右栏的那一行，左栏据此高亮）、`reveal`（搜索结果）、滚动位置和光标。
+- 容器：`Shell.swift` 的 `PagesView`，每栏一个只有根页面的 `NavigationStack`（借用它的标题、副标题、工具栏）。屏外的相邻页只在移动（拖动或前进后退动画）时才建出来，静止后移除，否则 VoiceOver 和 UI 测试会读到屏外的导航栏。
+- 宽窄：iPad 且 regular 宽度时用一份窗口历史和侧栏抽屉；iPhone 和窄窗口保留四个标签页，每个标签一份历史。宽窄切换时当前历史在窗口与对应标签之间搬移。
+- 面包屑：标题菜单（`toolbarTitleMenu`）列出上级页面，选中即在该栏打开。
+- 横滑：`PageSwipe.swift`（`UIGestureRecognizerRepresentable` 包 `UIPanGestureRecognizer`），列表和页面的竖向滚动要等它失败。星标列表的左滑取消星标改成长按菜单。
+- 侧栏的「已存搜索」读 flowie-ffi 新增的 `saved_searches()`。
