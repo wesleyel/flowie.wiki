@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 17 / 已完成 25） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 16 / 已完成 26） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -103,7 +103,7 @@
 
 - [ ] iPad 双栏滑动页面（目标 iOS 1.1，2027-02-26） `medium` `#ios-1.1`
   两栏 Matuschak 式页面（只在 iPad 横屏显示两栏，其余单栏），配一份浏览器式历史，横滑后退/前进，侧栏抽屉在历史最底层。设计见 [Sliding-Panes](Sliding-Panes)。
-  - [ ] `PageHistory` 模型（不依赖 UI），⌘[ / ⌘]，导航栏前进后退按钮，长按列出历史；iPhone 与 iPad 共用 `medium` `#ios-1.1`
+  - [x] `PageHistory` 模型（不依赖 UI），⌥⌘← / ⌥⌘→，导航栏前进后退按钮，长按列出历史；iPhone 与 iPad 共用 `medium` `#ios-1.1`
   - [ ] 页面容器：只有 iPad 横屏显示双栏，其他情况单栏但照样能前进后退，转屏时历史不变；左栏高亮来源行，横屏可以切换成单栏，侧栏放今天 / Home / 星标 / 已存搜索 `medium` `#ios-1.1`
   - [ ] 跟手横滑、左边缘拉侧栏、触控板两指滑动、VoiceOver `accessibilityScroll` `medium` `#ios-1.1`
   - [ ] 按窗口保存与恢复历史，真机实测 `medium` `#ios-1.1`
@@ -243,7 +243,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 32 项 · 已完成 46 项
+> 由 `to` 自动同步 · 未完成 31 项 · 已完成 47 项
 <!-- to:home:end -->
 
 ## 维护约定
