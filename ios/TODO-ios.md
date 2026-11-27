@@ -14,9 +14,28 @@
 
 ## 待办 · Next
 
+- [ ] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） @high #ios-v1
+  2026-11-27 iPad 浮动键盘实测加三方讨论定下。
+  - [ ] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 @high #ios-v1
+  - [ ] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 @high #ios-v1
+  - [ ] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 @high #ios-v1
+  - [ ] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` @high #ios-v1
+  - [ ] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 @medium #ios-v1
+  - [ ] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） @high #ios-v1 #cloudkit
+  - [ ] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 @medium #ios-v1
+
+- [ ] iOS 1.0.1 体验补强（目标 2027-01-15） @medium #ios-v1.0.1
+  - [ ] 「…」菜单加全部折叠 / 展开到第 1 层 / 第 2 层 / 全部展开：FFI 暴露 core 已有的 `Tree::expand_to_level`（tree/ops.rs:354）；回到顶部靠点状态栏和 ⌘↑，不加按钮；不做空白处长按菜单（难发现，会和行菜单抢手势） @medium #ios-v1.0.1
+  - [ ] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 @low #ios-v1.0.1
+  - [ ] 指针悬停：圆点 `UIPointerInteraction`，右键直接出行菜单 @low #ios-v1.0.1
+
+- [ ] iOS 1.0.2 阅读体验（目标 2027-01-29） @low #ios-v1.0.2
+  - [ ] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 @low #ios-v1.0.2
+  - [ ] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 @low #ios-v1.0.2
+
 - [ ] iOS v1 体验细节收尾与真机专项排查 @medium #ios-v1
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
-  - [ ] 滑动手势（左滑完成、右滑删除）与底部撤销 toast @medium #ios-v1
+  - [ ] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） @low #ios-v1.0.1
   - [ ] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 @medium #ios-v1
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 @medium #ios-v1
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 @medium #ios-v1
@@ -25,6 +44,15 @@
   - [ ] iPad 侧栏与硬件键盘专项实测 @low #ios-v1
 
 ## 长期 · Later
+
+- [ ] iPad 双栏滑动页面（目标 iOS 1.1，2027-02-26） @medium #ios-1.1
+  两栏 Matuschak 式页面，配一份浏览器式历史，横滑后退/前进，侧栏抽屉在历史最底层。设计见 [Sliding-Panes](Sliding-Panes)。
+  - [ ] `PageHistory` 模型（不依赖 UI），⌘[ / ⌘]，导航栏前进后退按钮，长按列出历史；iPhone 与 iPad 共用 @medium #ios-1.1
+  - [ ] regular 宽度下的双栏容器、左栏高亮来源行、单栏/双栏切换、侧栏放今天 / Home / 星标 / 已存搜索 @medium #ios-1.1
+  - [ ] 跟手横滑、左边缘拉侧栏、触控板两指滑动、VoiceOver `accessibilityScroll` @medium #ios-1.1
+  - [ ] 按窗口保存与恢复历史，真机实测 @medium #ios-1.1
+
+- [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） @low #ios-1.2
 
 - [ ] iOS 1.1 增强功能 @low #ios-1.1
   分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）、AppEntity / IndexedEntity Intent（打开页面、搜索）、Spotlight 与 Handoff、页面底部只读反链、键盘工具栏 Aa 格式菜单。

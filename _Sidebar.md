@@ -8,6 +8,7 @@
 - [桌面端、Linux 与用户反馈 TODO](TODO-desktop)
 
 **iOS 原生版与跨平台**
+- [iPad 双栏滑动页面](Sliding-Panes)
 - [iOS 原生版与跨平台 TODO](TODO-ios)
 - [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
