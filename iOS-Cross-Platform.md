@@ -2,6 +2,8 @@
 
 状态：草案（2026-11-26 按[下一阶段排期](Release-Plan)重写）。这次重写改了两件事：iOS 从 GPUI 改成原生界面；旧方案里的 `flowie-session` 大重构裁成了 `flowie-doc`。
 
+2026-11-27 修订：重度用户、信息密度、iOS 平台、技术可行性、市场五个产品角色讨论了两轮，每个角色只和协调人对话，由协调人汇总分歧、交给各方反驳，最后由维护者拍板。据此改了 §2 范围、§4 界面、§5 速记入口和 §8 发布门槛与最低系统。
+
 目标有两个：
 - 推出精简的 iOS 原生版：离线可用，能速记、能查阅、能同步。
 - Rust 核心只写一份，同时供三类客户端使用：GPUI 桌面（macOS、Windows、Linux）、Swift 写的 iOS、浏览器。
@@ -9,6 +11,8 @@
 ## 0. 结论先行
 
 - **iOS 用原生界面**：SwiftUI 做外壳，大纲页用 UIKit。不追求和桌面功能对齐。
+- **大纲页要密**：默认字号下一屏 20 行以上，正文不被缩进挤窄（§4.1）。
+- **最低 iOS 26**，App Store 版只走 iCloud，iCloud 在 Mac 和 iPhone 之间跑通之前不发布（§8）。
 - **Swift 只做投影**：所有读写都经 UniFFI 调 Rust 的 `flowie-doc`。Swift 不碰 SQLite schema，不自己做合并，也不用 CoreData 再存一份。
 - **不做大 session 重构**：改成一个薄的 `flowie-doc`，内容是 Workspace + Op + Outcome。规则是「同一段逻辑有了第二个使用方才下沉」。iOS 就是 Enter/Backspace 语义的第二个使用方，搬过去的时候，桌面端在同一个 commit 里改为调用它。
 - **浏览器最后做**：TS 原生界面加 wasm 核心，复用的是 iOS 那套 Op 接口。
@@ -36,27 +40,34 @@ iOS 版只需要精简功能。走原生的代价只是 iOS 界面单独写一�
 |---|---|
 | 浏览大纲 | 从 Home 进入；点圆点缩放进入（NavigationStack 压栈）；面包屑可以点 |
 | 编辑 | 回车在光标处拆分出新行；行首退格合并；缩进 / 反缩进；上移 / 下移；完成；删除（软删除，底部 toast 可撤销）；折叠 / 展开；撤销 / 重做 |
+| 移动到… | 用搜索的选择器选目标，把条目移过去。手机上没有拖拽，没有它就整理不了大纲 |
+| 显示 / 隐藏已完成 | 页面「…」菜单里切换，复用 `ViewOptions.hide_completed` |
+| 最近删除 | 设置里的一个列表，只能恢复，不做清空。只用 iPhone 的用户也要能找回内容 |
+| 图片 | 同步过来的图片显示成缩略图（见 §2.3）；不能插入新图片 |
 | 今天的日记 | 支持前一天 / 后一天切换 |
 | 搜索 | 复用 `flowie-core/src/search.rs`，过滤语法和桌面一致 |
 | 星标 | 列表，加星 / 取消 |
 | 备注 | 可以查看，在 sheet 里编辑 |
-| 速记 | App Intent「记到今天的日记」。它跑在主 App 进程里，快捷指令、Siri、Action Button、控制中心一次全覆盖 |
-| 同步 | 以 iCloud 为主，自建服务器标 beta |
+| 速记 | App Intent「记到今天的日记」。它跑在主 App 进程里，快捷指令、Siri、Action Button、控制中心一次全覆盖；另加主屏幕快捷操作 |
+| 同步 | App Store 版只有 iCloud。自建服务器只在调试版和 TestFlight 里保留，用来在 iCloud 跑通之前测同步 |
 
 ### 2.2 明确不做
 
 - 公式渲染。
-- 插入图片。
+- 插入图片（显示已同步的图片是要做的，见 §2.1）。
 - 新建镜像或链接。
 - 拖拽排序、多选。
 - `/` 菜单、改块类型。
 - 导入导出、分享包。
-- 回收站界面（软删除会同步过去，在 Mac 上恢复）。
+- 完整的回收站（清空、永久删除）。v1 只有「最近删除」的恢复。
 - 日历。
 - MCP。
 - 教程。
 - 分享扩展：放到 iOS 1.1，见 §5。
 - 小组件：以后再做。
+- 显示密度设置：不做，字号和密度都跟随系统的 Dynamic Type。
+
+放到 iOS 1.1：分享扩展；带 AppEntity / IndexedEntity 的 Intent（打开页面、搜索）、Spotlight 和 Handoff；页面底部的只读反向链接；键盘工具栏的 Aa 格式菜单。
 
 ### 2.3 没渲染的内容怎么显示，怎么防止坏数据
 
@@ -65,7 +76,7 @@ iOS 版只需要精简功能。走原生的代价只是 iOS 界面单独写一�
 - **非焦点行**：Rust 用 `markup::parse` 得到 runs，Swift 映射成 `AttributedString`。粗体、斜体、删除线、代码、高亮、颜色、标签、日期、链接都渲染。`flowie:ID` 链接点了就跳转。
 - **焦点行**：显示原文，可以编辑，和桌面一样。
 - **公式**：显示成带底色的等宽 `$…$` 原文，可以编辑，不会丢数据。
-- **图片**：显示占位图标加说明文字，点开再懒加载（`UIImage` 就够）。
+- **图片**：显示缩略图，最高 64pt。宽高在 `blobs` 表里已经有，行高提前算好，加载完成时不会跳动。文件还没下载到本机时显示占位。
 - **镜像**：显示源节点的内容，编辑时写回源节点，由 Rust 的 `resolve` / `source` 处理。
 
 必须防住三种坏数据的情况：
@@ -76,7 +87,8 @@ iOS 版只需要精简功能。走原生的代价只是 iOS 界面单独写一�
 
 ### 2.4 验收标准
 
-- 只装了 iPhone 版的新用户，能离线浏览、编辑、搜索、速记。
+- 只装了 iPhone 版的新用户，能离线浏览、编辑、搜索、速记，也能找回删掉的内容。
+- 默认字号下，6.1 英寸的 iPhone 一屏显示 20 行以上；中文拼音组字时回车不会拆行。
 - 同时有 Mac 版的用户，在手机上用快捷指令记到今天的日记，Mac 在 1 分钟内能看到（前台时通常 5 秒内）。
 - 两端各自正常使用一周，不丢内容，不出现重复的日记页，不破坏 markup 原文。
 
@@ -165,25 +177,70 @@ P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，
 
 ## 4. iOS 界面与交互
 
-- **外壳**：SwiftUI 的 TabView（今天 / 星标 / 搜索 / Home）加 NavigationStack，再加设置页。系统自带的边缘返回手势就是「缩放退出」。
-- **大纲页**：UICollectionView 列表布局加 diffable data source，数据是 `PageView` 的可见行，按层级缩进。缩放进去后，整棵子树平铺显示，和 Workflowy 手机版一样。不用 SwiftUI List / OutlineGroup：cell 复用时 `FocusState` 会丢掉第一响应者，「回车新建行、焦点跳过去、键盘不闪」做不稳。
-- **每个 cell 一个 UITextView 子类**：
-  - 回车：在 `shouldChangeTextIn` 里拦截 `"\n"`，并且只在 `markedTextRange == nil` 时才发 `Enter`。
-  - 行首退格：UITextView 在开头删除时不走 `shouldChangeTextIn`，要重写 `deleteBackward`，然后发 `BackspaceAtStart`。
-  - 焦点迁移：先让新 cell `becomeFirstResponder`，再让旧的放弃。diff 更新用 `reconfigureItems`，绝不 reload 焦点行。
-- **键盘工具栏**（`inputAccessoryView`）：缩进、反缩进、上移、下移、完成、撤销、收起键盘。
-- **滑动**：用系统的 swipe actions，从开头一侧滑是完成，从结尾一侧滑是删除。旧方案里自定义的「短滑缩进」不做，缩进放在键盘工具栏里。
-- **iPad 硬件键盘**：用 `UIKeyCommand` 接 Tab、⇧Tab、⌘Enter。
-- **无障碍**：原生控件自带 VoiceOver，自定义的行要补 accessibility label 和 actions。
+2026-11-27 讨论定下。第一版原型（SwiftUI inset-grouped List，一行约 53pt，一屏约 13 行，圆点画成待办的空心圆，左滑缩进、点圆点完成）全部推翻。
+
+### 4.1 大纲页的密度
+
+- **控件**：UICollectionView 的 plain 列表（`UICollectionLayoutListConfiguration(.plain)`）加 diffable data source，每行一个 UITextView 子类。不用 SwiftUI List：默认行高 44pt、插边距和分隔线，cell 复用时还会丢掉第一响应者。设置、搜索结果、星标、最近删除这些页面继续用 List。整页一个 TextKit 2 视图留作 v2 的研究方向（估 30–60 天）。
+- **几何**（默认 Large 字号）：
+  - 去掉卡片和分隔线，左边距 12pt，右边距 16pt。
+  - 17pt 字，22pt 行高，上下各 3pt，行距 28pt。
+  - 圆点是 20pt 槽位里的 6pt 实心点，对齐第一行；子项折叠时外面加一圈 16pt 的环，不用 chevron。整个槽位乘行高都是点击区域。
+  - 换行后的续行对齐正文左侧，不缩回圆点下面。
+  - 已完成：删除线加 45% 不透明度，不画勾选框。
+  - 备注在行下显示一行 13pt 次要色的预览。
+  - 不在编辑的行里，长链接从中间截断到约 28 个字符；正在编辑的行显示原文。
+- **深层规则**：
+  - 每级缩进 16pt，用 `@ScaledMetric` 随字号缩放，最多 22pt。
+  - 正文那一栏至少保留屏幕宽度的 55%，到限度就停止缩进：Large 字号下最多 6 层，最大的无障碍字号下 3 层。
+  - 更深的行照常显示，靠引导线和槽位里的深度数字标出层级，点数字缩放进去。
+  - 引导线 0.33pt、10% 不透明度，画在每个祖先圆点的 x 位置；当前编辑行的祖先那几条提到 30%。
+  - 打字时绝不自动缩放，也不弹提示。「缩放到这里」放在长按菜单、VoiceOver 操作和 ⌘→ 里。
+- **新建**：点最后一行下方的空白处新建一行，不要「New bullet」输入框。
+
+### 4.2 输入
+
+- **回车**：在 `shouldChangeTextIn` 里拦截 `"\n"`，只在 `markedTextRange == nil` 时才发 `Enter`。
+- **行首退格**：UITextView 在开头删除时不走 `shouldChangeTextIn`，要重写 `deleteBackward`，然后发 `BackspaceAtStart`。
+- **焦点迁移**：先让新 cell `becomeFirstResponder`，再让旧的放弃。打字只 `reconfigureItems` 那一行，结构变化才换 id 快照，绝不 reload 焦点行。焦点行滚出屏幕时 `end_edit`，不硬保键盘。
+- **打字不重载整页**：FFI 的编辑返回 Outcome（变了哪些 id、焦点的 UTF-16 偏移），Swift 只更新变了的行。行内容按需取，等 2 万行的性能测量之后再决定要不要做。
+- 每一行关掉智能引号和智能破折号（`smartQuotesType`、`smartDashesType = .no`）。
+- 键盘收起方式 `.interactive`；底部钉在 `keyboardLayoutGuide` 上，SwiftUI 外层 `.ignoresSafeArea(.keyboard)`，免得两边各加一次键盘边距。
+
+### 4.3 外壳、标题和启动
+
+- **标签页**：`TabView` 放今天 / Home / 星标，再加系统放在最右侧的 `Tab(role: .search)`。往下滚动时标签栏收起（`tabBarMinimizeBehavior(.onScrollDown)`）。iPad 用 `.sidebarAdaptable` 得到侧栏。
+- **标题**：只有今天、Home、星标这几个顶层页用大标题。缩放进去的页面用小标题，标题就是缩放进去的那个条目，面包屑放在 `navigationSubtitle` 里、从中间截断；长按返回键列出完整路径。若大标题在 UIKit 列表里收起不稳，就全部用小标题。
+- **启动**：恢复到上次的页面和滚动位置；如果日期变了，或者离开超过一小时，就打开今天的日记。启动时不弹键盘，也不自动新建空行（两台设备同一天各建一个空行，有重复日记页的风险）。速记走 §5 的入口。
+- **新用户**：空的 Home，一行灰色提示「点圆点进入」，第一次进入后消失。已有 Mac 的用户看到「正在从 iCloud 同步你的大纲…」，然后就是自己的内容。
+
+### 4.4 工具栏、手势和设置
+
+- **键盘工具栏**（`inputAccessoryView`，所有行共用一个，44pt 高，8 格各 44pt）：反缩进、缩进、上移、下移、完成、移动到…、撤销（长按重做）、收起键盘（钉在最右侧）。
+- **导航栏**：右上角只有一个「…」菜单：星标、显示已完成、复制链接。撤销、重做和设置齿轮不放在页面顶部。
+- **长按菜单**：星标、移动到…、备注、复制链接、缩放到这里。
+- **滑动**：从左往右滑是完成（可以整滑），从右往左滑是删除（不能整滑），删除后底部 toast 可撤销。左滑起点离屏幕边缘 20pt 以上，不和系统返回手势抢。
+- **iPad 硬件键盘**：`UIKeyCommand` 接 Tab、⇧Tab、⌘Enter 和 Mac 键位，每个都带标题，好出现在 iPadOS 的菜单栏和按住 ⌘ 的浮层里。
+- **设置**：从 Home 工具栏打开一个 sheet，不占标签页：iCloud 同步和状态、最近删除、外观、关于。自建服务器只出现在调试版和 TestFlight 里。系统自己提供的（语言、Siri、通知）留给「设置」App。
+- **无障碍**：每行是一个元素，label 是正文，value 是「第 3 层，4 个子项，已折叠，已完成」；自定义操作包括缩进、反缩进、上移、下移、完成、缩放进入、折叠 / 展开、删除；加「同级」「父级」两个 rotor。
+
+### 4.5 参考
+
+- Workflowy：点圆点进入、折叠的环、整棵子树平铺、「移动到」选择器。
+- 幕布：中文用户习惯的密度，界面元素少而安静。
+- Things 3：克制的排版，完成时的触感反馈，一行备注预览。
+- Drafts：打开就能写，把快捷指令当核心功能。
+- Apple 自家：提醒事项点空白新建一行，备忘录的键盘工具栏，邮件 / 文件的搜索标签，长按返回键看历史。
+- 反面教材：Logseq 手机版缩进太宽，到第 4 层就没地方。
 
 ## 5. 系统集成与生命周期
 
 - **数据库位置**：从第一天起就放在 App Group 容器里，以后加扩展不用搬家。
-- **App Intent**（v1）：在主 App 进程里直接调 `JournalAppend`，不涉及多进程写库。
+- **App Intent**（v1）：「记到今天的日记」在主 App 进程里直接调 `JournalAppend`，不涉及多进程写库。速记入口还有主屏幕快捷操作、控制中心控件和 Action Button，都打开今天的日记、光标就位、弹出键盘。
 - **分享扩展**（iOS 1.1，上线后大约 4 周）：扩展把内容写进一个 inbox 文件，主 App 回到前台或后台刷新时导入。这样就不用多个进程同时写 SQLite，也不会遇到 `0xdead10cc`。
 - **小组件**：以后再做，只读，届时用 `local_seq`（见[同步 §6](Per-Node-Sync)）。
 - **生命周期**：进入后台前先 `end_edit`，再 `flush`，结束写事务，不持有文件锁。
-- **后端**：CloudKit 通过 Swift 包 `FlowieCloudKit` 接入，和 macOS 共用（[同步 §5.2](Per-Node-Sync)）。自建服务器用 Rust 现有的 HTTP driver，前台拉取加 BGAppRefresh，标 beta。
+- **后端**：CloudKit 通过 Swift 包 `FlowieCloudKit` 接入，和 macOS 共用（[同步 §5.2](Per-Node-Sync)）。自建服务器用 Rust 现有的 HTTP driver，只在调试版和 TestFlight 里提供，App Store 版不带。
 - **App Review**：
   - Rust 静态库和自带的 SQLite 都没有问题。
   - 隐私清单复用 macOS 的。
@@ -216,14 +273,13 @@ P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，
 
 ## 8. 定价与发布
 
-- 在现有 App 记录（`flowie.spokey.cn`）上加 iOS 平台，做 Universal Purchase，老用户自动获得 iOS 版。
-- 涨价（倾向 $9.99）要等 iOS 和同步都稳定之后再定，beta 期间不涨。
+- 在现有 App 记录（`flowie.spokey.cn`）上加 iOS 平台，做 Universal Purchase，老用户自动获得 iOS 版。iCloud 容器 `iCloud.flowie.spokey.cn` 已建好，App ID 已开 iCloud（CloudKit）和推送（2026-11-27）。
+- **发布门槛**：iCloud 在 Mac 和 iPhone 之间跑通、不出现重复的日记页，并且带 CloudKit 的 Mac App Store 版已经上线，iOS 版才发布。理由：通过 Universal Purchase 免费拿到 iOS 版的 Mac 用户最先写评论，「不跟 Mac 同步」的差评会一直挂在商店页面上。
 - 不做订阅。
-- 最低系统版本：iOS 17（有 CKSyncEngine）。
+- **最低系统版本：iOS 26**（原定 iOS 17）。只测一套设计语言，搜索标签、标签栏收起、`navigationSubtitle` 都能直接用；首批用户是 Mac 付费用户，系统都比较新。CKSyncEngine 在 iOS 17 就有，不受影响。
 
 ## 9. 未决问题
 
-- 涨价的时间点和幅度。
-- iOS 要不要提供回收站界面（v1 不做）。
-- iPad 专项适配排在哪个版本。
+- iPad 专项适配排在哪个版本（v1 至少要有侧栏和硬件键盘，不能是放大的手机布局）。
+
 - Android：没有计划。真要做，可以复用 `flowie-ffi` 的接口形状，用 Kotlin 写原生界面。

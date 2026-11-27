@@ -7,12 +7,12 @@
 ## 进行中 · Now
 
 - [下一阶段排期](Release-Plan)：1.0 桌面三端已验收，数据库格式已冻结，发布 PR 已合并；随后推进同步、iOS 原生和浏览器
+- [iOS 原生版与跨平台解耦](iOS-Cross-Platform)：模拟器里已能离线编辑；2026-11-27 定下 v1 的范围和界面（UIKit 高密度大纲页、四个标签、最低 iOS 26），按[排期](Release-Plan)的「M3 剩余步骤」推进
 - [Linux 版（预览）](Linux)：本地版与打包已实现，Ubuntu ARM64 虚拟机验收通过，待随版本发布
 
 ## 待办 · Next
 
 - [按节点同步](Per-Node-Sync)：每个字段一个 LWW 寄存器，Rust 引擎只写一份，每个平台一个 driver（自建 HTTP / CKSyncEngine / fetch）；P0 按 1.0 前后拆开
-- [iOS 原生版与跨平台解耦](iOS-Cross-Platform)：SwiftUI + UIKit 精简版，经 UniFFI 调 `flowie-doc`（Workspace + Op + Outcome）；浏览器用 TS + wasm
 - [用户反馈汇总](Feedback)：社区讨论与评测反馈的问题、性能压测与需求收集（Discussion #7 等）
 
 ## 长期 · Later

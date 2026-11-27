@@ -21,7 +21,7 @@
 - **当前进度（2026-11-26）**：M0 的 P0.1–P0.5（P0.4 只做 a）、R1 和迁移框架已实现，三端验收结案。发版提交将 `BASELINE` 冻结为 5。macOS 为正式版，Windows x64、Linux x86_64 为预览版；Homebrew 跟随最新已发布版本，包括 RC。
 - **M1 进度**：树语义收敛模型已完成（`383df44`，见[同步 §3.4](Per-Node-Sync)）。它把三处设计改准了：position 寄存器要带 `from` 才能撤销成环的移动；清除改成只增不减的 `purged` 集合，不再要求离线设备全量重新同步；「新增优先」只看子树里未删除节点的 `created`。P0.4b 已完成（`cb1539a`）：解环、「新增优先」和等待父节点都在 `Tree` 的推导层完成，不写回。P0.6 已完成（`db9ed26`）：日志改成按字段的补丁，撤销只在字段仍是当时写入的值时才写回。P0.7 已完成：HLC 与字段时钟、format 6 迁移、outbox 与墓碑、解环和复活改用时钟（`d48cdcb` `97f77d9` `72b5d09` `cecde15`）。另外合并了一轮推导层的评审修复（`ccb116d`）。P1 已完成：`flowie-sync` 的线上格式与合并（`39e6d17`）、引擎、`MemoryServer` 和真实 `Tree` 的三设备收敛测试（`0cbb5ac`）、`Workspace` 作为 `RecordStore` 落盘（`bdc1cad`）。P2 已完成（`1c54ffb`）：`flowie-server`、HTTP driver（`ureq`，信任系统证书）、长轮询，以及两个各带数据库的 `Workspace` 经服务器跨重启同步的端到端测试。2026-11-27 把分支 rebase 到 1.0.1 之后的 main，上面的提交号是 rebase 后的；同时补了三处：撤销步骤按字段合并、新建只记父节点（`9e8164e`，五本小说导入的撤销步骤 0.7 MB）；删除不再全量重推导（`dfb89d7`，移到废纸篓回到 2.3 ms）；节点时钟在字段单独写入前共用一个（`78b1475`，树从 15.9 MB 降到 12.8 MB，main 为 10.6 MB）。P3 大部分已完成（2026-11-27）：编辑中的行暂存远端修改、崩溃后用基线补回（`8e9b4d2`）；推送和拉取各一个线程的 `SyncDriver`（`879dfeb`）；设置 → 同步、顶栏状态图标、首次同步前 `VACUUM INTO` 快照、新设备丢弃未动过的教程、App Store 版加 network.client 权限、隐私政策和 `docs/sync.md`（`7f6f987`）；图片文件随行同步（`695938d`）；冲突副本只记录不展示（`c2ec8b7`）；同步页标 beta（`c99662e`）。两个真实实例连本地服务器验证过：只剩一份教程，MCP 写入几秒内到达另一端。同步偏好也已完成：`saved_searches` 走线上格式预留的 `Prefs` 记录，每个偏好按自己的时钟合并（`2bce78e`）。冲突副本的找回界面（设置 → 同步，恢复为条目或忽略，`0e670ec`）和「从服务器重新开始」（数据库连同图片改名保留，空大纲从服务器填满，`c99be5c`，已对本地服务器实测）也已完成。P3 的屏幕检查也已完成（2026-11-27）：同步页和顶栏图标在真实实例上显示正常，只有令牌输入框编辑时折行溢出边框，已改为随内容变高（`1c1d415`）。**M4 浏览器版第一步已完成（2026-11-27）**：rusqlite 0.43 在 wasm32 上通过 `sqlite-wasm-rs` 自带 SQLite，原「rusqlite 能否在 wasm 上用」的降险实验通过（构建时 wasm 的静态库要用 rustup llvm-tools 的 `llvm-ar`）；core 无 `writer-thread` 时改用逐条保存的 inline writer，`flowie-doc` 加默认的 `native` feature，去掉后能编进浏览器（`8e7ebd3`）；`flowie-wasm` + `web/`（纯 JS 页面和 fetch 同步驱动）+ `flowie-server serve --web`（`1e4ed9d`）在内置浏览器里和桌面实例经本地服务器双向实时同步验证通过。OPFS 持久化也已完成：大纲和同步放进 Web Worker，SQLite 用 `sqlite-wasm-vfs` 的 sahpool 存在 OPFS（`d9dc294`），实测服务器拒绝连接时刷新页面，大纲仍在。TypeScript 界面也已完成（`e81f20b`）：页面、worker 和同步驱动都在 `web/src`，按 wasm-bindgen 生成的类型检查；条目可打开为页面（地址栏记录，可后退）、面包屑、折叠，Enter / Tab / Shift-Tab / Backspace / 方向键和桌面一致，已在内置浏览器实测。随后补上了搜索、星标、今天的日记页和撤销（`0ad2ded`）、图片显示（`cc2cd94`），以及 service worker 缓存页面文件和 web manifest（`dea0908`）：在无头 Chrome 里实测，服务器停掉后页面照常打开，大纲来自 OPFS。浏览器版还没做：在浏览器里上传图片、备注编辑、拖动排序；HTTPS 部署交给反向代理（见 `docs/sync.md`）。
 
-**P4 / M3 的地基已完成（2026-11-27）**：`flowie-ffi`（UniFFI，`96e2071`）提供 `Outline` 对象（打开、读页面、增改删、撤销、编辑状态、自建同步），`scripts/ffi-swift-smoke.sh` 只用 Command Line Tools 就能生成 Swift 绑定并跑通 Swift 程序；`apple/FlowieCloudKit` Swift 包（`a24c488`）里有 CKRecord 编解码（信封放一个加密字段，系统字段归档作 etag）和转发给引擎的 `CKSyncEngineDelegate`，`scripts/cloudkit-package-check.sh` 离线检查通过。M3 的 SwiftUI 层也写好了（`96f32b9`）：Swift 包改名 `apple/FlowieKit`，新增 `FlowieUI`（`OutlineStore` 经 flowie-ffi 读写，页面、编辑、撤销、自建同步，及对应视图）和 Mac 预览窗口，同时能编 macOS，所以这里不用 Xcode 也能编译并用 `ui-check` 检查（`@State` 的宏插件只随 Xcode 提供，所以视图状态放在小的 ObservableObject 里）。**M3 的 iOS App 已能在模拟器里跑（2026-11-27）**：flowie-ffi 和 FlowieUI 加了缩进 / 反缩进，打字边打边存（`1fc33af`）；`scripts/build-ios-ffi.sh` 把 flowie-ffi 编成设备和模拟器两个 target（bundled SQLite，iOS 17）并打包成 `build/ios/FlowieFFI.xcframework`，同时生成 Swift 绑定（`4552dbb`）；`apple/FlowieApp` 是 Tuist 工程，bundle id `flowie.spokey.cn`，大纲存在 App 的 Application Support，进后台时 flush（`3d89a82`）。在 iOS 27.2 模拟器里实测：新用户看到空的 Home，能加、改、缩进、反缩进、删除、撤销、打开页面，`kill -9` 后重开编辑都在（包括没按回车的正在输入的那行）。还没做：真机签名、TestFlight、App 图标、iOS v1 范围里的其余功能（回车拆行、日记、搜索、星标、App Intent 等）。**仍然卡在环境上**：CloudKit 要真正跑起来还需要 Apple 开发者账号、iCloud 容器、带 iCloud 能力的 provisioning profile、Dashboard 部署 schema，以及把包链进桌面版的 `flowie-cloudkit` crate 和两台设备的实测。
+**P4 / M3 的地基已完成（2026-11-27）**：`flowie-ffi`（UniFFI，`96e2071`）提供 `Outline` 对象（打开、读页面、增改删、撤销、编辑状态、自建同步），`scripts/ffi-swift-smoke.sh` 只用 Command Line Tools 就能生成 Swift 绑定并跑通 Swift 程序；`apple/FlowieCloudKit` Swift 包（`a24c488`）里有 CKRecord 编解码（信封放一个加密字段，系统字段归档作 etag）和转发给引擎的 `CKSyncEngineDelegate`，`scripts/cloudkit-package-check.sh` 离线检查通过。M3 的 SwiftUI 层也写好了（`96f32b9`）：Swift 包改名 `apple/FlowieKit`，新增 `FlowieUI`（`OutlineStore` 经 flowie-ffi 读写，页面、编辑、撤销、自建同步，及对应视图）和 Mac 预览窗口，同时能编 macOS，所以这里不用 Xcode 也能编译并用 `ui-check` 检查（`@State` 的宏插件只随 Xcode 提供，所以视图状态放在小的 ObservableObject 里）。**M3 的 iOS App 已能在模拟器里跑（2026-11-27）**：flowie-ffi 和 FlowieUI 加了缩进 / 反缩进，打字边打边存（`1fc33af`）；`scripts/build-ios-ffi.sh` 把 flowie-ffi 编成设备和模拟器两个 target（bundled SQLite，iOS 17）并打包成 `build/ios/FlowieFFI.xcframework`，同时生成 Swift 绑定（`4552dbb`）；`apple/FlowieApp` 是 Tuist 工程，bundle id `flowie.spokey.cn`，大纲存在 App 的 Application Support，进后台时 flush（`3d89a82`）。在 iOS 27.2 模拟器里实测：新用户看到空的 Home，能加、改、缩进、反缩进、删除、撤销、打开页面，`kill -9` 后重开编辑都在（包括没按回车的正在输入的那行）。还没做：真机签名、TestFlight、App 图标、iOS v1 范围里的其余功能（回车拆行、日记、搜索、星标、App Intent 等）。**CloudKit 的账号侧已就绪（2026-11-27）**：iCloud 容器 `iCloud.flowie.spokey.cn` 已建，App ID `flowie.spokey.cn` 已开 iCloud（CloudKit）和推送，Mac App Store 的 provisioning profile 已重新生成并带上容器。还要做：把包链进桌面版的 `flowie-cloudkit` crate、开发环境里两台设备实测，最后在 Dashboard 把 schema 部署到 Production。**2026-11-27 定下 iOS v1 的范围和界面**（五个产品角色两轮讨论，见 [iOS §2、§4](iOS-Cross-Platform)），剩下的工作按下面「M3 剩余步骤」的顺序做。
 
 ## 1. 里程碑
 
@@ -33,10 +33,25 @@
 | **L** | Linux 预览 | 窗口装饰、MCP socket 路径、输入法冒烟测试、AppImage 和 tar.gz（见 [Linux](Linux)） | 1–2 | Ubuntu ARM64 预览验收已通过，待发包；其余桌面环境和输入法作为后续兼容性覆盖 | Flatpak、deb、官方支持 |
 | **M1** | 1.1 同步 | P0.4b、P0.6、P0.7（走迁移），P1 引擎加收敛性质测试，P2 自建服务器，P3 App 集成（设置页、状态图标、首次同步向导、同步前快照） | 6–7，另加 2 周日常使用 | Mac、Windows、Linux 之间互相同步；CI 里有端到端集成测试 | 三方文本合并、E2EE、Docker 发布、CloudKit Web |
 | **M2** | 1.1 或 1.2 | P4 CloudKit：最低系统升到 macOS 14，Swift 包 `FlowieCloudKit`，entitlements，在 Dashboard 部署 schema | 3–4 | 两台 Mac 通过 iCloud 同步 | — |
-| **M3** | iOS v1 | SwiftUI + UIKit 原生界面，UniFFI 调 `flowie-doc`，本地 SQLite + outbox，「记到今天日记」的 App Intent，iCloud 为主、自建标 beta，Universal Purchase | 5–6 | 见 [iOS §2.4](iOS-Cross-Platform) | 公式渲染、插入图片、拖拽、MCP、分享扩展（放到 iOS 1.1） |
+| **M3** | iOS v1 | SwiftUI 外壳 + UIKit 高密度大纲页，UniFFI 调 `flowie-doc`，本地 SQLite + outbox，「记到今天日记」的 App Intent，移动到…、最近删除、图片缩略图，App Store 版只走 iCloud，最低 iOS 26，Universal Purchase | 5–6 | 见 [iOS §2.4](iOS-Cross-Platform) | 公式渲染、插入图片、拖拽、MCP、分享扩展（放到 iOS 1.1） |
 | M4 | 以后 | 浏览器：TS 界面 + wasm 核心，只接自建 | — | — | — |
 
 合计约 18–21 人周，按日历算 5–6 个月。
+
+### M3 剩余步骤（2026-11-27）
+
+每一步完整做完再开始下一步。iOS 版的发布门槛见 [iOS §8](iOS-Cross-Platform)：iCloud 在 Mac 和 iPhone 之间跑通、带 CloudKit 的 Mac 版已上线。
+
+1. **收尾按键语义下沉**：回车拆行、行首退格合并搬进 `flowie-doc`（`keys.rs`），桌面在同一个 commit 里改为调用它；数据库打不开时显示错误页，不碰文件。第一次尝试在会话中断时停下，改动还在工作区里没有提交，要先核对再完成。
+2. **FFI 返回 Outcome**：编辑返回变了哪些 id 和焦点的 UTF-16 偏移，打字不再整页重载（[iOS §4.2](iOS-Cross-Platform)）。约 2–5 天。
+3. **UIKit 大纲页**：§4.1 的几何和深层规则、§4.2 的输入、键盘工具栏、关掉智能标点；数据库搬进 App Group 容器；最低系统改为 iOS 26。
+4. **外壳**：四个标签加搜索、启动规则、标题和面包屑、设置 sheet、显示 / 隐藏已完成、最近删除、搜索和「移动到…」。
+5. **渲染**：不在编辑的行渲染格式、备注 sheet、图片缩略图。
+6. **速记**：App Intent 和其余入口，进后台时结束编辑并保存。
+7. **CloudKit**：Mac 和 iPhone 两端（M2，发布门槛）。
+8. **真机签名、TestFlight、商店文案和截图**。真机要用到 App Group 时，先注册 `group.flowie.spokey.cn` 并加到 App ID 上，provisioning profile 会再失效一次。
+
+之后是 M4 浏览器版收尾：上传图片、备注编辑、拖动排序。
 
 ### M0 三端验收（2026-11-26）
 
@@ -82,7 +97,7 @@ M4  浏览器
 3. **后端顺序**：
    - 自建先开发，它是第一个给用户用的后端。Linux、Windows、浏览器只能用它，它也能在 CI 里完整测通。
    - CloudKit 的技术验证从 M0 起并行做。验证顺利，两个后端同一版发布；不顺利，自建先发，iCloud 下一版再发。
-   - iOS 首发以 iCloud 为主，自建标 beta。HTTP driver 就是 Rust 现成的那一份，iOS 不用另写。
+   - iOS 的 App Store 版只走 iCloud；自建服务器只在调试版和 TestFlight 里保留，用来在 iCloud 跑通之前测同步（2026-11-27 改）。HTTP driver 就是 Rust 现成的那一份，iOS 不用另写。
 4. **iOS 用原生界面**，放弃 GPUI-on-iOS。原因：VoiceOver、系统的文本选择手柄和编辑菜单、硬件键盘事件，GPUI 的 iOS 后端都缺；而 iOS 只需要一个精简版。桌面三端继续用 GPUI。
 5. **旧的 flowie-session 大重构取消**，改成薄的 `flowie-doc`（Workspace + Op + Outcome）。按键语义等出现第二个使用方时再下沉，iOS 就是这个第二个使用方。
 6. **文件夹后端不做**，指的是把每个 actor 的追加日志放进 iCloud Drive 或 Syncthing。原因：iOS 后台读不到 iCloud Drive；iOS 上没有 Syncthing；用户要的是「自建服务器」。以后可以作为第三个 driver（同步 P5）。
@@ -90,9 +105,9 @@ M4  浏览器
 8. **浏览器用原生 TS 界面加 wasm 核心**，不用 `gpui-pre-web`。浏览器端也用 SQLite（sqlite-wasm + OPFS），schema 只有一份。
 9. **定价**：
    - 在现有 App 记录（`flowie.spokey.cn`）上加 iOS 平台，做 Universal Purchase，老用户自动获得 iOS 版。
-   - 涨价（倾向 $9.99）要等 iOS 和同步都稳定以后再定，beta 期间不涨。
    - 不做订阅：iCloud 用的是用户自己的配额，自建服务器是用户自己的机器，开发者没有持续成本。
 10. **平台分级**：一级 macOS、iOS；二级 Windows；三级 Linux。1.0 的 Windows 和 Linux 均标为预览版，靠社区反馈补齐兼容性覆盖。
+11. **iOS v1 的范围和界面**（2026-11-27）：五个产品角色两轮讨论后定下，细节在 [iOS §2、§4、§8](iOS-Cross-Platform)。要点：大纲页用 UIKit、默认字号下一屏 20 行以上；v1 加上「移动到…」、显示 / 隐藏已完成、最近删除和图片缩略图；四个标签（今天 / Home / 星标 + 搜索）；最低 iOS 26；App Store 版只走 iCloud，iCloud 在 Mac 和 iPhone 之间跑通后才发布。
 
 ## 4. 降险实验（技术验证）
 
