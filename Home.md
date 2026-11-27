@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 32 / 已完成 10） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 26 / 已完成 16） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -74,11 +74,11 @@
 
 - [ ] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） `high` `#ios-v1`
   2026-11-27 iPad 浮动键盘实测加三方讨论定下。
-  - [ ] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 `high` `#ios-v1`
-  - [ ] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 `high` `#ios-v1`
-  - [ ] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 `high` `#ios-v1`
-  - [ ] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` `high` `#ios-v1`
-  - [ ] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 `medium` `#ios-v1`
+  - [x] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 `high` `#ios-v1`
+  - [x] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 `high` `#ios-v1`
+  - [x] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 `high` `#ios-v1`
+  - [x] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` `high` `#ios-v1`
+  - [x] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 `medium` `#ios-v1`
   - [ ] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） `high` `#ios-v1` `#cloudkit`
   - [ ] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 `medium` `#ios-v1`
 - [ ] iOS 1.0.1 体验补强（目标 2027-01-15） `medium` `#ios-v1.0.1`
@@ -91,12 +91,13 @@
 - [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [ ] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
-  - [ ] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
+  - [x] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
   - [ ] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
   - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
   - [ ] iPad 侧栏与硬件键盘专项实测 `low` `#ios-v1`
+    2026-11-27 ios:4–8、ios:20 已在模拟器验证（XCUITest 发 Tab/⇧Tab/⌘Z/⇧⌘Z/⇧⌘↑/⌘↩，硬件键盘模式用私有开关模拟）；浮动键盘下不留白、Stage Manager 坐标、真机硬件键盘下快捷栏与 ⌘ 菜单仍待真机实测。键位按桌面：⌘↑/⌘↓ 折叠/展开、⇧⌘↑/↓ 移动、⇧⌘M 移动到、⌘] 进入、⇧⌘⌫ 删除（未加 ⌘.）。
 
 ### 长期 · Later
 
@@ -241,7 +242,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 47 项 · 已完成 31 项
+> 由 `to` 自动同步 · 未完成 41 项 · 已完成 37 项
 <!-- to:home:end -->
 
 ## 维护约定
