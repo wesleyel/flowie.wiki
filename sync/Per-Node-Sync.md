@@ -103,7 +103,7 @@ struct NodeRecord {
 
 ### 3.6 同步范围
 
-- **同步**：`nodes`（含软删除）、`blobs` 元数据、图片文件（自建已支持；iCloud 延后为增量 `Blob` schema）、星标 `star`、`saved_searches`（`Prefs`）。
+- **同步**：`nodes`（含软删除）、`blobs` 元数据、图片文件（自建：`/v1/blobs/{name}`；iCloud：增量 `Blob` 记录类型，`NativeSync::next_saves` 把文件排在引用它的节点之前）、星标 `star`、`saved_searches`（`Prefs`）。
 - **不同步**：`collapsed`、scroll、window、zoom、hide_completed、unread/seen、写入错误状态、`imports`/`import_bases`（v1 暂不同步）。
 
 ## 4. L1：引擎接口与 Driver
