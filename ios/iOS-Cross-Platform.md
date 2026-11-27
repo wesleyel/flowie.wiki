@@ -103,7 +103,7 @@ flowie-wasm      浏览器端核心（Web Worker，core[store] + sync + doc）
 ### 4.1 大纲页密度
 
 - **控件**：`UICollectionView` plain 列表（`UICollectionLayoutListConfiguration(.plain)`）+ diffable data source + 每行一个 `UITextView` 子类（不用 SwiftUI `List`；整页单 TextKit 2 留作 v2 研究）。设置、搜索结果、星标、最近删除继续用 `List`。
-- **几何（默认 Large 字号）**：无卡片/分隔线，边距左 12pt / 右 16pt；17pt 字、22pt 行高、上下各 3pt（行距 28pt）；20pt 槽位内 6pt 实心圆点，折叠且有子项时加 16pt 环（不用 chevron）；续行对齐正文左侧；已完成删除线 + 45% 不透明度；备注 1 行 13pt 次要色预览；非编辑行长链接中间截断到约 28 字符。
+- **几何（默认 Large 字号）**：无卡片/分隔线，边距左 12pt / 右 16pt；17pt 字、22pt 行高、上下各 3pt（行距 28pt）；20pt 槽位内 6pt 实心圆点，折叠且有子项时加 16pt 环（不用 chevron）；续行对齐正文左侧；已完成删除线 + 45% 不透明度；备注 1 行 13pt 次要色预览；非编辑行长链接中间截断到约 28 字符。regular 宽度（iPad 全屏、较宽的分屏与台前调度窗口）默认更紧凑：上下各 2pt（行距 26pt）、每级缩进 14pt，字号仍跟随 Dynamic Type；不是设置项（§2.2）。
 - **深层缩进**：每级 16pt 随 Dynamic Type 缩放（上限 22pt）；正文至少保留 55% 屏宽，超限停止缩进并用槽位深度数字 + 0.33pt 引导线标示层级（编辑行祖先线 10% → 30%）；打字绝不自动缩放。
 - **新建**：点最后一行下方空白处新建行，无「New bullet」输入框。
 

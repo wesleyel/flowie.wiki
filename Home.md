@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 19 / 已完成 23） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 18 / 已完成 24） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -86,7 +86,7 @@
   - [x] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 `low` `#ios-v1.0.1`
   - [x] 指针悬停：圆点 `UIPointerInteraction`，右键直接出行菜单 `low` `#ios-v1.0.1`
 - [ ] iOS 1.0.2 阅读体验（目标 2027-01-29） `low` `#ios-v1.0.2`
-  - [ ] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
+  - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
   - [ ] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 `low` `#ios-v1.0.2`
 - [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
@@ -243,7 +243,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 34 项 · 已完成 44 项
+> 由 `to` 自动同步 · 未完成 33 项 · 已完成 45 项
 <!-- to:home:end -->
 
 ## 维护约定
