@@ -35,7 +35,7 @@
   - [x] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 @medium #ios-v1
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 @medium #ios-v1
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 @medium #ios-v1
-  - [ ] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor @low #ios-v1
+  - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor @low #ios-v1
   - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 @low #ios-v1
   - [ ] iPad 侧栏与硬件键盘专项实测 @low #ios-v1
     2026-11-27 ios:4–8、ios:20 已在模拟器验证（XCUITest 发 Tab/⇧Tab/⌘Z/⇧⌘Z/⇧⌘↑/⌘↩，硬件键盘模式用私有开关模拟）；浮动键盘下不留白、Stage Manager 坐标、真机硬件键盘下快捷栏与 ⌘ 菜单仍待真机实测。键位按桌面：⌘↑/⌘↓ 折叠/展开、⇧⌘↑/↓ 移动、⇧⌘M 移动到、⌘] 进入、⇧⌘⌫ 删除（未加 ⌘.）。
