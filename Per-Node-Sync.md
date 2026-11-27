@@ -213,15 +213,18 @@ impl Engine {
 
 ### 5.2 CloudKit 原生（macOS 14+ / iOS 17+）
 
-- 私有数据库，自定义 zone `Outline`，记录类型 `Node`，每个节点一个 CKRecord（record name 是节点 ID 的 hex）。payload 存进一个 `encryptedValues` 字段（CloudKit 的加密字段）。图片用 `CKAsset`，或者单独建一个 `Blob` 记录类型。
+- 私有数据库，自定义 zone `Outline`，记录类型 **`Record`**（2026-11-27 定下，原写 `Node`）：每条 Flowie 记录一个 CKRecord，节点的 record name 是节点 ID 的 hex，同步偏好是 `prefs`。只用一个记录类型，因为记录的种类（`Node`、`Prefs`，以后的 `Blob` 元数据、`Meta`）已经写在信封的 `kind` 里，加种类不用动 CloudKit 的 schema。唯一的字段 `envelope` 是加密字符串（`encryptedValues`），放整个信封的 JSON；不需要索引（CKSyncEngine 按 zone 变更拉取，不查询；加密字段也不能建索引）。完整 schema 见仓库的 `docs/sync.md`「CloudKit schema」，部署 Production 前照它核对。
+- 图片文件暂不走 iCloud：以后加一个记录类型 `Blob`（`CKAsset`），作为一次只增的 schema 部署。
 - 用 **CKSyncEngine**：change token、批量、重试、推送订阅、账号切换都由它处理。
 - **Swift 包 `FlowieCloudKit`**（SwiftPM），macOS 和 iOS 共用，只做两件事：
   - CKRecord 和 `Envelope` 字节互转；
   - 把 CKSyncEngine 的委托回调转给 UniFFI 生成的 `SyncEngine` 对象：`nextRecordZoneChangeBatch` 调 `next_saves`，拉取事件调 `on_fetched`，`serverRecordChanged` 调 `on_saved(Conflict)`。
 - **iOS**：Xcode 工程直接依赖这个包和 `flowie-ffi` 的 XCFramework。
-- **macOS**：新建 crate `flowie-cloudkit`。
-  - 它只作为 `cfg(target_os = "macos")` 的依赖，并放在一个默认关闭的 feature `cloudkit` 后面；build.rs 跑 `swift build` 编出静态库，链进 GPUI 二进制。
-  - Windows 和 Linux 根本不会解析到它；平时的 clippy 和 test 不开这个 feature，只有 App Store 打包和 macOS 上的一个 CI job 开。
+- **macOS**：crate `flowie-cloudkit`（2026-11-27 已做，和原计划有两处不同）。
+  - build.rs 直接用 `swiftc` 把 `FlowieCloudKit` 的源文件和一个小的 C 桥（`swift/Bridge.swift`）编成静态库，不用 `swift build`：包里的 FFI 绑定是生成的、不进仓库，`swift build` 在干净的检出上解析不了整个包。只要 Command Line Tools。
+  - 不放在默认关闭的 feature 后面：macOS 上默认编进去（CI 的 macOS 机器本来就有 Swift），Windows / Linux 上 build.rs 直接跳过，crate 编成不带 Swift 的空壳；`FLOWIE_CLOUDKIT=0` 可以在 macOS 上也跳过。这样平时的 clippy / test 就覆盖了链接。
+  - 桥是 JSON 消息：CKSyncEngine 的回调在它自己的线程上，把问题（`unsent`、`next_saves`、`saved`、`fetched`、`resend_all`）连同回复令牌放进队列，叫醒 GPUI 主线程；`CloudDriver::pump` 用 `flowie-doc` 的 `NativeSync` 回答。iOS 走 flowie-ffi，回答的是同一个 `NativeSync`。
+  - 没签 iCloud entitlement 的构建（源码、Homebrew、GitHub 版）先用 SecTask 检查，直接显示「此版本无法使用 iCloud」，不碰 CKContainer（否则进程会被结束）。
 - `objc2-cloud-kit` 直接调用的方案不再考虑。
 - **技术验证**（2–3 天，1.0 开发期并行，通过标准见[排期 §4](Release-Plan)）：重点是 Swift 调用的 UniFFI 符号链进 Rust 二进制后不被裁掉、回调线程，以及 Developer ID 签名的构建能否通过 provisioning profile 拿到 CloudKit。
 - 签名与 entitlements：
