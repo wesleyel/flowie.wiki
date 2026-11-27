@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 26 / 已完成 16） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 24 / 已完成 18） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -79,8 +79,8 @@
   - [x] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 `high` `#ios-v1`
   - [x] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` `high` `#ios-v1`
   - [x] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 `medium` `#ios-v1`
-  - [ ] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） `high` `#ios-v1` `#cloudkit`
-  - [ ] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 `medium` `#ios-v1`
+  - [x] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） `high` `#ios-v1` `#cloudkit`
+  - [x] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 `medium` `#ios-v1`
 - [ ] iOS 1.0.1 体验补强（目标 2027-01-15） `medium` `#ios-v1.0.1`
   - [ ] 「…」菜单加全部折叠 / 展开到第 1 层 / 第 2 层 / 全部展开：FFI 暴露 core 已有的 `Tree::expand_to_level`（tree/ops.rs:354）；回到顶部靠点状态栏和 ⌘↑，不加按钮；不做空白处长按菜单（难发现，会和行菜单抢手势） `medium` `#ios-v1.0.1`
   - [ ] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 `low` `#ios-v1.0.1`
@@ -242,7 +242,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 41 项 · 已完成 37 项
+> 由 `to` 自动同步 · 未完成 39 项 · 已完成 39 项
 <!-- to:home:end -->
 
 ## 维护约定
