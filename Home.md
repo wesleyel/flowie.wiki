@@ -141,13 +141,10 @@
 
 ## 按节点同步
 
-待办：[TODO-sync](TODO-sync)（未完成 5 / 已完成 8） · 文档：[按节点同步：分层设计与核心规范](Per-Node-Sync)
+待办：[TODO-sync](TODO-sync)（未完成 4 / 已完成 9） · 文档：[按节点同步：分层设计与核心规范](Per-Node-Sync)
 
 ### 进行中 · Now
 
-- [ ] Mac + iPhone 真机 Development 环境 CloudKit 联调 `high` `#cloudkit` `#manual`
-  前提：完成 Apple 开发者后台 App Group / 扩展 App ID 配置（见 [TODO-ios](TODO-ios)）；Mac 端已支持 `scripts/package-appstore.sh --dev`（`3c8f02e`）打开发签名包对接 CloudKit Development。
-  验收矩阵：首次同步、两边同时编辑、离线后合并、同一天日记只有一页、换账户重发；验证 Mac 端静默推送与每分钟轮询兜底。
 - [ ] 在 CloudKit Dashboard 核对 schema 并部署到 Production `high` `#cloudkit` `#manual`
   核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
 - [ ] 打包上线带 iCloud 的 Mac App Store 版 `high` `#cloudkit` `#manual`
@@ -161,8 +158,11 @@
   候选项：以 `sync_base` 为共同祖先的三方文本合并（diff3）、自建端到端加密（E2EE，信封已预留 `enc` 字段）、Docker 镜像与对外自建部署文档、服务端 blob GC、分享包导入状态（`imports`）同步、共享子树（独立 zone）、文件夹 driver。
 
 <details>
-<summary>已完成记录（8 项）</summary>
+<summary>已完成记录（9 项）</summary>
 
+- [x] Mac + iPhone 真机 Development 环境 CloudKit 联调 `high` `#cloudkit` `#manual`
+  前提：完成 Apple 开发者后台 App Group / 扩展 App ID 配置（见 [TODO-ios](TODO-ios)）；Mac 端已支持 `scripts/package-appstore.sh --dev`（`3c8f02e`）打开发签名包对接 CloudKit Development。
+  验收矩阵：首次同步、两边同时编辑、离线后合并、同一天日记只有一页、换账户重发；验证 Mac 端静默推送与每分钟轮询兜底。
 - [x] M1 树语义收敛模型与推导层 P0.4b（2026-11-26） `#m1`
   独立收敛模型（`708bdf6`，`crates/flowie-core/tests/sync_model.rs`）修正了三处核心设计：`position` 带 `from` 供解环、清除使用墓碑集合、`新增优先` 仅看未删除子节点 `created`。
   P0.4b（`f96b7ea`）在 `Tree` 推导层（`index.moved`、`index.revived`）完成解环、复活与缺父节点等待，一律不写回；随后合并评审修复（`a0652ef`）。
@@ -216,13 +216,13 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 27 项 · 已完成 30 项
+> 由 `to` 自动同步 · 未完成 26 项 · 已完成 31 项
 <!-- to:home:end -->
 
 ## 维护约定
 
-- **任务管理（`to` CLI）**：在主仓库任意目录直接运行 `to open` / `to ls --json` / `to show <ref>` / `to add` / `to edit` / `to done` / `to archive`（通过仓库根 `.to` 指向 `docs/roadmap`）。写入操作会自动同步 `Home.md` 与 `_Sidebar.md`。
+- **任务管理（`to` CLI）**：在主仓库任意目录直接运行 `to open` / `to ls --json` / `to show <ref>` / `to add` / `to edit` / `to done` / `to archive`（通过仓库根 `.to` 指向 `wiki`）。写入操作会自动同步 `Home.md` 与 `_Sidebar.md`。
 - **新想法**：先讨论清楚，再通过 `to add` 记录到对应 scope，必要时补设计文档。除非明确说要做，否则只记录不实现。
 - **页面命名**：设计页用英文首字母大写加连字符（如 `Per-Node-Sync`），建好后不改名以保持 GitHub Wiki URL 与代码 `wiki: Page §n` 注释稳定；页面间用 `[文字](Page-Name)` 链接（不带 `.md`）。
 - **归档**：已完成的阶段性任务保留在各 scope 的 `已完成 · Done` 折叠区中，定期用 `to archive` 归入 `Archive.md`；已完成的功能设计页移入 `archive/` 保留。
-- **提交方式**：在 `docs/roadmap/`（Wiki 本地克隆，主仓库 `.git/info/exclude` 忽略它及本地 `.to`）里提交并推送；`_private/` 仅留本地，绝不推送。
+- **提交方式**：在 `wiki/`（Wiki 本地克隆，主仓库 `.git/info/exclude` 忽略它及本地 `.to`）里提交并推送；`_private/` 仅留本地，绝不推送。新 clone 主仓后可运行 `scripts/setup-wiki.sh` 一键初始化。
