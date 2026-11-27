@@ -110,7 +110,7 @@
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
 - [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） `low` `#ios-1.2`
 - [ ] iOS 1.1 增强功能 `low` `#ios-1.1`
-  分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）、AppEntity / IndexedEntity Intent（打开页面、搜索）、Spotlight 与 Handoff、页面底部只读反链、键盘工具栏 Aa 格式菜单。
+  分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）、AppEntity / IndexedEntity Intent（打开页面、搜索）、Spotlight 与 Handoff。
 
 <details>
 <summary>已完成记录（10 项）</summary>
