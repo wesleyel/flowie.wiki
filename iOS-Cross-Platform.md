@@ -203,7 +203,7 @@ P0.5、P0.6、P0.7 和 `apply_remote` 改的都是这条路径，先抽出来，
 - **回车**：在 `shouldChangeTextIn` 里拦截 `"\n"`，只在 `markedTextRange == nil` 时才发 `Enter`。
 - **行首退格**：UITextView 在开头删除时不走 `shouldChangeTextIn`，要重写 `deleteBackward`，然后发 `BackspaceAtStart`。
 - **焦点迁移**：先让新 cell `becomeFirstResponder`，再让旧的放弃。打字只 `reconfigureItems` 那一行，结构变化才换 id 快照，绝不 reload 焦点行。焦点行滚出屏幕时 `end_edit`，不硬保键盘。
-- **打字不重载整页**：FFI 的编辑返回 Outcome（变了哪些 id、焦点的 UTF-16 偏移），Swift 只更新变了的行。行内容按需取，等 2 万行的性能测量之后再决定要不要做。
+- **打字不重载整页**：FFI 的编辑返回 Outcome（变了哪些 id、有没有结构变化、焦点的 UTF-16 偏移），Swift 只用 `rows(ids)` 重取变了的行，结构变化才重读整页（2026-11-27 已做）。行内容按需取，等 2 万行的性能测量之后再决定要不要做：Rust 侧 2 万行的 `page()` 约 5 ms，Swift 侧的开销留到 UIKit 大纲页实测。
 - 每一行关掉智能引号和智能破折号（`smartQuotesType`、`smartDashesType = .no`）。
 - 键盘收起方式 `.interactive`；底部钉在 `keyboardLayoutGuide` 上，SwiftUI 外层 `.ignoresSafeArea(.keyboard)`，免得两边各加一次键盘边距。
 
