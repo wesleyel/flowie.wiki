@@ -101,9 +101,9 @@
 ### 长期 · Later
 
 - [ ] iPad 双栏滑动页面（目标 iOS 1.1，2027-02-26） `medium` `#ios-1.1`
-  两栏 Matuschak 式页面，配一份浏览器式历史，横滑后退/前进，侧栏抽屉在历史最底层。设计见 [Sliding-Panes](Sliding-Panes)。
+  两栏 Matuschak 式页面（只在 iPad 横屏显示两栏，其余单栏），配一份浏览器式历史，横滑后退/前进，侧栏抽屉在历史最底层。设计见 [Sliding-Panes](Sliding-Panes)。
   - [ ] `PageHistory` 模型（不依赖 UI），⌘[ / ⌘]，导航栏前进后退按钮，长按列出历史；iPhone 与 iPad 共用 `medium` `#ios-1.1`
-  - [ ] regular 宽度下的双栏容器、左栏高亮来源行、单栏/双栏切换、侧栏放今天 / Home / 星标 / 已存搜索 `medium` `#ios-1.1`
+  - [ ] 页面容器：只有 iPad 横屏显示双栏，其他情况单栏但照样能前进后退，转屏时历史不变；左栏高亮来源行，横屏可以切换成单栏，侧栏放今天 / Home / 星标 / 已存搜索 `medium` `#ios-1.1`
   - [ ] 跟手横滑、左边缘拉侧栏、触控板两指滑动、VoiceOver `accessibilityScroll` `medium` `#ios-1.1`
   - [ ] 按窗口保存与恢复历史，真机实测 `medium` `#ios-1.1`
 - [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） `low` `#ios-1.2`
