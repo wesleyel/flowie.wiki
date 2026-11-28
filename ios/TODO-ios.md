@@ -132,3 +132,5 @@
   生成常规/深色/着色三变体 App 图标（`scripts/make-icon.swift --ios`），`Project.swift` 接入主 App 与 `JournalControl` 扩展自动签名、Debug/Release 区分 CloudKit Development/Production 与推送环境、打包隐私清单与 arm64 要求（`533212c`）；新增 `scripts/package-ios.sh` 自动归档导出并校验 `.ipa`，加 `--upload` 从干净工作区上传 App Store Connect（`1af95a1`）。
 - [x] 按 Mac 版样式制作 iPhone、iPad 双语商店截图，并备齐上架文案与审核材料 @medium #ios-v1 #release
   已按当前版本重拍 iPhone 6.9 英寸和横屏 iPad 13 英寸的中英文截图，各 5 张，原图与商店成图分别保存。`scripts/ios-screenshots.py --frame-only` 可直接重排。商店文案、审核试用步骤及提交清单见 `appstore/`（`4da2588`）。
+- [x] 修正翻页时的平移动画和打开搜索结果后的键盘收起 @high #ios-v1
+  已将前进、后退与横向拖动统一为整排页面平移。搜索时可点「收起键盘」，打开结果也会收起键盘，返回时保留搜索词。横屏 iPad 和竖屏 iPhone 已通过 UI 回归测试，覆盖手动收起、选择结果、按钮前进后退和双向拖动（`136285f`）。
