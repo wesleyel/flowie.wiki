@@ -14,6 +14,7 @@
 
 **排期与发布**
 - [下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan)
+- [截图脚本提速](Screenshot-Speed)
 - [排期与发布 TODO](TODO-release)
 
 **按节点同步**

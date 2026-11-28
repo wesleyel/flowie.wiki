@@ -165,13 +165,21 @@
 
 ## 排期与发布
 
-待办：[TODO-release](TODO-release)（未完成 1 / 已完成 3） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan)
+待办：[TODO-release](TODO-release)（未完成 5 / 已完成 3） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan) · [截图脚本提速](Screenshot-Speed)
 
 ### 进行中 · Now
 
 - [ ] Mac App Store 正式版上架（由维护者明确确认后执行） `medium` `#release` `#manual`
   在维护者明确确认之前，不增加 App Store build ID、不上传、不送审，也不自动上架。
   带 CloudKit 的 Mac App Store 版同时是 iOS v1 的发布门槛（见 [Release-Plan](Release-Plan) §3.11、[iOS §8](iOS-Cross-Platform)）。
+- [ ] 截图脚本提速 `medium` `#tooling`
+  只做时间优化，不做无头截图。计划与实测见 [Screenshot-Speed](Screenshot-Speed)。
+  - [ ] macOS：shot.idle 按动画结束截图，去掉固定等待
+    见 [Screenshot-Speed](Screenshot-Speed) §2.1。
+  - [ ] iOS：少截帧（3 帧稳定、无光标不补拍）、相同构建不重装
+    见 [Screenshot-Speed](Screenshot-Speed) §2.2。
+  - [ ] iOS：每个设备 × 语言一台模拟器，并行截
+    见 [Screenshot-Speed](Screenshot-Speed) §2.3。
 
 <details>
 <summary>已完成记录（3 项）</summary>
@@ -275,7 +283,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 18 项 · 已完成 64 项
+> 由 `to` 自动同步 · 未完成 22 项 · 已完成 64 项
 <!-- to:home:end -->
 
 ## 维护约定
