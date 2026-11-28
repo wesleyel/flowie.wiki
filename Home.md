@@ -31,7 +31,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 5 / 已完成 13） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 4 / 已完成 14） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -41,15 +41,7 @@
   剩余：用 TestFlight 版真机实测（Production iCloud：iPhone↔iPad、Mac↔iPhone，见 [TODO-sync](TODO-sync)；TestFlight 版设置里要显示自建同步）、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。外部测试另需填 Test Information（Beta 描述、反馈邮箱、隐私政策 URL、审核联系人）并过 Beta App Review，目前全空，只做内部测试可不填。
   定价与地区安排见本地私有笔记 `_private/iOS-Launch.md`（不公开推送）。
   分享扩展（`8923852`）待真机实测：从 Safari、备忘录分享网页与文字，App 在前台（iPad 分屏）时即时导入、在后台时回到前台导入。
-- [ ] App Store 审核合规修补（Mac 1.1.0 + iOS 1.1.0 送审前） `high` `#ios-v1` `#appstore`
-  来源：2026-11-28 审核指南对账。拒审项：Mac 元数据过时（2.3.1）、iOS 截图出现 Android（2.3.10）、隐私清单缺 DiskSpace。
-  - [x] 隐私清单补 DiskSpace（E174.1），两个 appex 打包并校验 PrivacyInfo
-  - [x] iOS 设置页同步文案「这台 iPhone」改为「本设备」，「与 Mac 同步」改为「在设备间同步」
-  - [x] iOS 设置 → 关于：补 Support、Terms of Use、开源组件声明（打包 ThirdPartyNotices.txt）
-  - [x] Mac 1.1.0 商店描述、更新说明、审核备注写明 iCloud / 自建服务器同步；iOS 审核备注说明图片
-  - [x] 官网 privacy.md 补 iOS / iCloud 删除数据；terms.md 与页脚覆盖 Mac、iPhone、iPad
-  - [x] 演示大纲去掉 Android / 安卓，重拍 iOS 商店截图与官网图
-  - [x] fastlane 补 ios check / submit lane
+  2026-11-28：iOS 1.1.0 (301) 与 Mac 1.1.0 同日重新提交（WAITING_FOR_REVIEW，过审自动发布）；之前的 292 已撤回。
 
 ### 待办 · Next
 
@@ -79,6 +71,21 @@
     定位：`Navigation` 已有单栏开关 `@Published var singlePane = false` 与 `twoPanes`（`Shell.swift:51, 67`，并随 `LaunchMemory.Place` 按窗口持久化，`Shell.swift:300`），目前仅能从右上「…」菜单的「双栏」开关切换（`Shell.swift:1119-1124`）。手势层 `PageSwipe` 限定 `maximumNumberOfTouches = 1`（`PageSwipe.swift:19`），`UICollectionView` 与 `BulletTextView` 均未占用缩放手势，加 `UIPinchGestureRecognizer`（兼容触控板双指张开/捏合）无手势冲突。
     已确认交互：① 在左栏（`H[i-1]`）双指扩张时，先将历史游标切到左栏再设 `singlePane = true`（确保手指所在页展开占满整窗），在右栏扩张则展开右栏（`H[i]`）；② 单栏状态下（满足双栏宽度且历史 > 1 页）支持**双指捏合**对称恢复双栏（`singlePane = false`）；③ 宽度 `W/2 ↔ W` 过渡与 `ios:38` 的宽度重排优化一并处理。
 
+<details>
+<summary>已完成记录（1 项）</summary>
+
+- [x] App Store 审核合规修补（Mac 1.1.0 + iOS 1.1.0 送审前） `high` `#ios-v1` `#appstore`
+  2026-11-28 完成（74d6b2b..2b705b9）。Mac 1.0.0 与 iOS 1.1.0(292) 撤回；Mac 1.1.0 (301) 与 iOS 1.1.0 (301) 同日重新提交，WAITING_FOR_REVIEW，过审自动发布。
+  - [x] 隐私清单补 DiskSpace（E174.1），两个 appex 打包并校验 PrivacyInfo
+  - [x] iOS 设置页同步文案「这台 iPhone」改为「本设备」，「与 Mac 同步」改为「在设备间同步」
+  - [x] iOS 设置 → 关于：补 Support、Terms of Use、开源组件声明（打包 ThirdPartyNotices.txt）
+  - [x] Mac 1.1.0 商店描述、更新说明、审核备注写明 iCloud / 自建服务器同步；iOS 审核备注说明图片
+  - [x] 官网 privacy.md 补 iOS / iCloud 删除数据；terms.md 与页脚覆盖 Mac、iPhone、iPad
+  - [x] 演示大纲去掉 Android / 安卓，重拍 iOS 商店截图与官网图
+  - [x] fastlane 补 ios check / submit lane
+
+</details>
+
 ## 排期与发布
 
 待办：[TODO-release](TODO-release)（未完成 1 / 已完成 0） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan) · [截图脚本提速](Screenshot-Speed)
@@ -99,6 +106,7 @@
   使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
   2026-11-28 决定：不撤回审核中的 Mac App Store 1.0.0（不带 iCloud），等它过审上架后，再把带 iCloud 的版本作为 **1.1.0** 单独送审。理由：iCloud 尚未真机验证（iPad 收不到图片 Blob 正在排查），撤回会重新排队，首审塞进 iCloud 权限、同步与数据库迁移风险更高；1.0.0 → 1.1.0 升级时迁移会自动备份。顺序：1.0.0 过审 → 修好 iPad 图片同步并完成 sync:4 真机实测 → 版本号改 1.1.0、整理 CHANGELOG、`scripts/package-appstore.sh` 送审 → 1.1.0 上线后 iOS 送审。
   2026-11-28 Mac 1.1.0 (279) 已传 Mac TestFlight（VALID，Internal 组可装），连 CloudKit Production，用于和 iOS TestFlight 版做 Mac↔iPhone 实测。首次上传被 App Store Connect 以 90046 拒收：发行 profile 的 `icloud-container-environment` 允许 Production 与 Development，签名里不写这个键会被当成空值；`cf37347` 让 `package-appstore.sh` 在 App Store 构建里显式写 `Production`。
+  2026-11-28：Mac App Store 1.0.0 撤回，带 iCloud 的 1.1.0 (301) 已提交审核（WAITING_FOR_REVIEW，过审自动发布）。
 
 ### 长期 · Later
 
@@ -124,7 +132,7 @@
 - [ ] 浏览器内拖动排序 `low` `#m4` `#web`
   补齐浏览器大纲拖拽重排，与桌面结构操作对齐。
 
-> 由 `to` 自动同步 · 未完成 18 项 · 已完成 13 项 · [Archive](Archive)
+> 由 `to` 自动同步 · 未完成 17 项 · 已完成 14 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定

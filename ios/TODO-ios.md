@@ -8,8 +8,9 @@
   剩余：用 TestFlight 版真机实测（Production iCloud：iPhone↔iPad、Mac↔iPhone，见 [TODO-sync](TODO-sync)；TestFlight 版设置里要显示自建同步）、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。外部测试另需填 Test Information（Beta 描述、反馈邮箱、隐私政策 URL、审核联系人）并过 Beta App Review，目前全空，只做内部测试可不填。
   定价与地区安排见本地私有笔记 `_private/iOS-Launch.md`（不公开推送）。
   分享扩展（`8923852`）待真机实测：从 Safari、备忘录分享网页与文字，App 在前台（iPad 分屏）时即时导入、在后台时回到前台导入。
-- [ ] App Store 审核合规修补（Mac 1.1.0 + iOS 1.1.0 送审前） @high #ios-v1 #appstore
-  来源：2026-11-28 审核指南对账。拒审项：Mac 元数据过时（2.3.1）、iOS 截图出现 Android（2.3.10）、隐私清单缺 DiskSpace。
+  2026-11-28：iOS 1.1.0 (301) 与 Mac 1.1.0 同日重新提交（WAITING_FOR_REVIEW，过审自动发布）；之前的 292 已撤回。
+- [x] App Store 审核合规修补（Mac 1.1.0 + iOS 1.1.0 送审前） @high #ios-v1 #appstore
+  2026-11-28 完成（74d6b2b..2b705b9）。Mac 1.0.0 与 iOS 1.1.0(292) 撤回；Mac 1.1.0 (301) 与 iOS 1.1.0 (301) 同日重新提交，WAITING_FOR_REVIEW，过审自动发布。
   - [x] 隐私清单补 DiskSpace（E174.1），两个 appex 打包并校验 PrivacyInfo
   - [x] iOS 设置页同步文案「这台 iPhone」改为「本设备」，「与 Mac 同步」改为「在设备间同步」
   - [x] iOS 设置 → 关于：补 Support、Terms of Use、开源组件声明（打包 ThirdPartyNotices.txt）
