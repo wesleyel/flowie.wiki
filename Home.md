@@ -61,7 +61,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 4 / 已完成 47） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 4 / 已完成 48） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -101,7 +101,7 @@
     已确认交互：① 在左栏（`H[i-1]`）双指扩张时，先将历史游标切到左栏再设 `singlePane = true`（确保手指所在页展开占满整窗），在右栏扩张则展开右栏（`H[i]`）；② 单栏状态下（满足双栏宽度且历史 > 1 页）支持**双指捏合**对称恢复双栏（`singlePane = false`）；③ 宽度 `W/2 ↔ W` 过渡与 `ios:38` 的宽度重排优化一并处理。
 
 <details>
-<summary>已完成记录（22 项）</summary>
+<summary>已完成记录（23 项）</summary>
 
 - [x] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
@@ -194,6 +194,8 @@
   见 [TODO-sync](TODO-sync) P4 记录（`af38e25`、`ebe3df7`）。未登录 Apple ID 的模拟器启动不崩溃并正确提示「iCloud 同步：未登录」（截图 `shots/step7/`）。
 - [x] M3 Step 8a：iOS App 图标、自动签名、生产 entitlements 与打包脚本（2026-11-27） `#ios-v1`
   生成常规/深色/着色三变体 App 图标（`scripts/make-icon.swift --ios`），`Project.swift` 接入主 App 与 `JournalControl` 扩展自动签名、Debug/Release 区分 CloudKit Development/Production 与推送环境、打包隐私清单与 arm64 要求（`533212c`）；新增 `scripts/package-ios.sh` 自动归档导出并校验 `.ipa`，加 `--upload` 从干净工作区上传 App Store Connect（`1af95a1`）。
+- [x] 按 Mac 版样式制作 iPhone、iPad 双语商店截图，并备齐上架文案与审核材料 `medium` `#ios-v1` `#release`
+  已按当前版本重拍 iPhone 6.9 英寸和横屏 iPad 13 英寸的中英文截图，各 5 张，原图与商店成图分别保存。`scripts/ios-screenshots.py --frame-only` 可直接重排。商店文案、审核试用步骤及提交清单见 `appstore/`（`4da2588`）。
 
 </details>
 
@@ -319,7 +321,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 17 项 · 已完成 76 项
+> 由 `to` 自动同步 · 未完成 17 项 · 已完成 77 项
 <!-- to:home:end -->
 
 ## 维护约定

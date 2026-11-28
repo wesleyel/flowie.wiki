@@ -130,3 +130,5 @@
   见 [TODO-sync](TODO-sync) P4 记录（`af38e25`、`ebe3df7`）。未登录 Apple ID 的模拟器启动不崩溃并正确提示「iCloud 同步：未登录」（截图 `shots/step7/`）。
 - [x] M3 Step 8a：iOS App 图标、自动签名、生产 entitlements 与打包脚本（2026-11-27） #ios-v1
   生成常规/深色/着色三变体 App 图标（`scripts/make-icon.swift --ios`），`Project.swift` 接入主 App 与 `JournalControl` 扩展自动签名、Debug/Release 区分 CloudKit Development/Production 与推送环境、打包隐私清单与 arm64 要求（`533212c`）；新增 `scripts/package-ios.sh` 自动归档导出并校验 `.ipa`，加 `--upload` 从干净工作区上传 App Store Connect（`1af95a1`）。
+- [x] 按 Mac 版样式制作 iPhone、iPad 双语商店截图，并备齐上架文案与审核材料 @medium #ios-v1 #release
+  已按当前版本重拍 iPhone 6.9 英寸和横屏 iPad 13 英寸的中英文截图，各 5 张，原图与商店成图分别保存。`scripts/ios-screenshots.py --frame-only` 可直接重排。商店文案、审核试用步骤及提交清单见 `appstore/`（`4da2588`）。
