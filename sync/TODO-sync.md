@@ -11,6 +11,7 @@
   2026-11-27 已从 Development 删掉排查 HTTP 500 时留下的测试类型 `Probe`；Development 对 Production 的差异只剩 `Record`（`envelope ENCRYPTED STRING`），核对无误，待打磨完成后由维护者部署。
 - [ ] 打包上线带 iCloud 的 Mac App Store 版 @high #cloudkit #manual
   使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
+  2026-11-28 决定：不撤回审核中的 Mac App Store 1.0.0（不带 iCloud），等它过审上架后，再把带 iCloud 的版本作为 **1.1.0** 单独送审。理由：iCloud 尚未真机验证（iPad 收不到图片 Blob 正在排查），撤回会重新排队，首审塞进 iCloud 权限、同步与数据库迁移风险更高；1.0.0 → 1.1.0 升级时迁移会自动备份。顺序：1.0.0 过审 → 修好 iPad 图片同步并完成 sync:4 真机实测 → 版本号改 1.1.0、整理 CHANGELOG、`scripts/package-appstore.sh` 送审 → 1.1.0 上线后 iOS 送审。
 
 ## 长期 · Later
 
