@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 10 / 已完成 36） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 7 / 已完成 39） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -69,33 +69,12 @@
 
 ### 待办 · Next
 
-- [ ] iPad 单页占满宽度、打开第二页时动画收窄 `medium` `#ios-1.1`
-  2026-11-28 真机反馈：只有一个页面时页面占满整个屏幕、内容正常靠左，不再居中限宽；横屏双栏下打开第二页时，原页面以动画收窄成左栏、新页进右栏；后退到只剩一页时动画展开回全宽。见 [Sliding-Panes](Sliding-Panes) §1。
 - [ ] 折叠改成工具栏里的三态切换按钮 `medium` `#ios-v1.0.1`
   2026-11-28 开发者决定：折叠命令不再放「…」菜单，也不再是四项（`e68ab8a` 的全部折叠 / 显示 2 层 / 显示 3 层 / 全部展开），改为三态：**全部折叠 → 展开两级 → 全部展开**，做成一个在导航栏工具栏里、与「…」并列的切换按钮，点一下切到下一态，图标显示当前状态（三个可区分的 SF Symbols，带无障碍值）。当前状态：页面刚执行过某一态就显示那一态；用户手动折叠或展开过某行后显示中性图标，下一次点击从「全部折叠」开始。快捷键保留 ⌃1 全部折叠、⌃2 展开两级、⌃0 全部展开，去掉 ⌃3。阅读模式下照常可用（折叠不算编辑）。
 - [ ] Home「点圆点进入」提示只给真正的新用户 `low` `#ios-v1`
   2026-11-28 iPhone 真机反馈：全新安装、从 iCloud 同步来大纲后，提示一直显示在行下面，打字时也在（规则是 `LaunchMemory.zoomedOnce` 之前一直显示，OutlinePage.swift `updateHint`）。开发者决定：只在本机新建、没有同步的大纲上显示；大纲来自 iCloud 或自建服务器、本机编辑过任何内容、或点圆点进入过一次，都立即并永久隐藏。
 - [ ] iPad 浮动小键盘也显示键盘工具栏 `low` `#ios-v1.0.2` `#needs-device`
   2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。开发者决定：**先记录、低优先级，不随 v1**；做完必须在 iPad 真机上测试（浮动键盘拖动、贴边、切回全尺寸键盘、接硬件键盘、Stage Manager 窗口）后才能勾选。方案：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
-- [x] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
-  汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
-  - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
-  - [x] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
-  - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
-    2026-11-28 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件实测都没问题。
-  - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
-    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。2026-11-28 iPad 真机：拼音组字时按回车只上屏、不拆行；长按返回列出完整路径正常。只剩 iPhone 实测。
-  - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
-  - [x] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
-    2026-11-28 实测（iPhone 17 模拟器，2000 个顶层 × 9 个子项 = 20 000 行，Home；Release，ms）：
-    - Rust `page()` 本身仅 4–5（Mac `page_timing`）；瓶颈在 UniFFI 逐字段把 `Vec<RowView>` 读成 Swift：`page()` 45–80（Debug 约 95）。
-    - 修复前：打开时 FFI 取行 50–77，`read()` 8，快照 16，首次布局 `remeasure` 对全部 2 万行 `reconfigureItems` 386（200 行时 235，多出约 150）；缩进 115–128（重读页面 71–77 + 视图 read 7 + 差异 7 + 动画快照 17–28）；单次按键 11–36（reconfigure 3–12，`dataSource.snapshot()` 复制 2 万项）；全部折叠 210–255，全部展开 320–330。
-    - 修复（main 35dd8f5）：新增 `Outline::page_packed`，整页打包为一个字节缓冲区，Swift 端 `Outline.pageRows(root:)` 解码（`PageRows.swift`），取行降到 12–37（Debug 约 57）；首次布局前无可见 cell 时 `remeasure` 不再重配全部行（0.03）。之后：缩进 75–80，打开中与行数相关部分约 15+8+14；按键不变。
-    - 结论：暂不做按 id 按需取行；打包读取已使打开和结构编辑低于 100 ms。
-    - 仍超 100 ms：全部折叠/展开 190–310，其中 Rust `expand_to_level` 自身约 125（Mac 内存库 85，2000 次 set_collapsed + commit，桌面同样受影响），动画快照 reconfigure 1997 行 80–135（改为大差异不动画只省 30–60，未采用）。若需优化，先看 flowie-doc 的 commit/tracked。
-  - [ ] iPad 侧栏与硬件键盘专项实测 `low` `#ios-v1`
-    2026-11-27 ios:4–8、ios:20 已在模拟器验证（XCUITest 发 Tab/⇧Tab/⌘Z/⇧⌘Z/⇧⌘↑/⌘↩，硬件键盘模式用私有开关模拟）；浮动键盘下不留白、Stage Manager 坐标、真机硬件键盘下快捷栏与 ⌘ 菜单仍待真机实测。键位按桌面：⌘↑/⌘↓ 折叠/展开、⇧⌘↑/↓ 移动、⇧⌘M 移动到、⌘] 进入、⇧⌘⌫ 删除（未加 ⌘.）。
-    2026-11-28 iPad 真机：全尺寸键盘和硬件键盘下快捷栏（含「格式」菜单）正常；**浮动小键盘下没有任何工具栏**（ios:5 的设计是浮动时只走菜单和快捷键），开发者希望浮动键盘也有工具栏，另立任务。
 
 ### 长期 · Later
 
@@ -106,9 +85,11 @@
   - [x] 跟手横滑、左边缘拉侧栏、触控板两指滑动、VoiceOver `accessibilityScroll` `medium` `#ios-1.1`
   - [ ] 按窗口保存与恢复历史，真机实测 `medium` `#ios-1.1`
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
+  - [ ] iPad 单页占满宽度、打开第二页时动画收窄 `medium` `#ios-1.1`
+    2026-11-28 真机反馈：只有一个页面时页面占满整个屏幕、内容正常靠左，不再居中限宽；横屏双栏下打开第二页时，原页面以动画收窄成左栏、新页进右栏；后退到只剩一页时动画展开回全宽。见 [Sliding-Panes](Sliding-Panes) §1。
 
 <details>
-<summary>已完成记录（16 项）</summary>
+<summary>已完成记录（17 项）</summary>
 
 - [x] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
@@ -131,6 +112,25 @@
 - [x] iOS 1.0.2 阅读体验（目标 2027-01-29） `low` `#ios-v1.0.2`
   - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
   - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 `low` `#ios-v1.0.2`
+- [x] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
+  汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
+  - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
+  - [x] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
+  - [x] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
+    2026-11-28 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件实测都没问题。
+  - [x] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
+    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。2026-11-28 iPad 真机：拼音组字时按回车只上屏、不拆行；长按返回列出完整路径正常。只剩 iPhone 实测。
+  - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
+  - [x] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
+    2026-11-28 实测（iPhone 17 模拟器，2000 个顶层 × 9 个子项 = 20 000 行，Home；Release，ms）：
+    - Rust `page()` 本身仅 4–5（Mac `page_timing`）；瓶颈在 UniFFI 逐字段把 `Vec<RowView>` 读成 Swift：`page()` 45–80（Debug 约 95）。
+    - 修复前：打开时 FFI 取行 50–77，`read()` 8，快照 16，首次布局 `remeasure` 对全部 2 万行 `reconfigureItems` 386（200 行时 235，多出约 150）；缩进 115–128（重读页面 71–77 + 视图 read 7 + 差异 7 + 动画快照 17–28）；单次按键 11–36（reconfigure 3–12，`dataSource.snapshot()` 复制 2 万项）；全部折叠 210–255，全部展开 320–330。
+    - 修复（main 35dd8f5）：新增 `Outline::page_packed`，整页打包为一个字节缓冲区，Swift 端 `Outline.pageRows(root:)` 解码（`PageRows.swift`），取行降到 12–37（Debug 约 57）；首次布局前无可见 cell 时 `remeasure` 不再重配全部行（0.03）。之后：缩进 75–80，打开中与行数相关部分约 15+8+14；按键不变。
+    - 结论：暂不做按 id 按需取行；打包读取已使打开和结构编辑低于 100 ms。
+    - 仍超 100 ms：全部折叠/展开 190–310，其中 Rust `expand_to_level` 自身约 125（Mac 内存库 85，2000 次 set_collapsed + commit，桌面同样受影响），动画快照 reconfigure 1997 行 80–135（改为大差异不动画只省 30–60，未采用）。若需优化，先看 flowie-doc 的 commit/tracked。
+  - [x] iPad 侧栏与硬件键盘专项实测 `low` `#ios-v1`
+    2026-11-27 ios:4–8、ios:20 已在模拟器验证（XCUITest 发 Tab/⇧Tab/⌘Z/⇧⌘Z/⇧⌘↑/⌘↩，硬件键盘模式用私有开关模拟）；浮动键盘下不留白、Stage Manager 坐标、真机硬件键盘下快捷栏与 ⌘ 菜单仍待真机实测。键位按桌面：⌘↑/⌘↓ 折叠/展开、⇧⌘↑/↓ 移动、⇧⌘M 移动到、⌘] 进入、⇧⌘⌫ 删除（未加 ⌘.）。
+    2026-11-28 iPad 真机：全尺寸键盘和硬件键盘下快捷栏（含「格式」菜单）正常；**浮动小键盘下没有任何工具栏**（ios:5 的设计是浮动时只走菜单和快捷键），开发者希望浮动键盘也有工具栏，另立任务。
 - [x] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） `low` `#ios-1.2`
   已完成（10a0fb5 拖动移动、eb3cf46 新窗口）：圆点拖动走 flowie_doc::drop（与桌面共用），整棵子树一次撤销，拒绝放进自己的后代；长按菜单改用 collection view 的菜单以便菜单与拖动衔接；可接收其他 app 拖来的文本/链接（每条一步撤销）。模拟器 UI 测试验证了跨栏拖动、位置与层级、撤销和新窗口。真机拖动手感、拖到屏幕边缘开窗、台前调度多窗口需真机确认。
 - [x] iOS 1.1 增强功能 `low` `#ios-1.1`
@@ -203,6 +203,7 @@
   当前 iCloud 仅同步文本与元数据，另一端图片显示占位图；后续新增只增的 `Blob`（`CKAsset`）记录类型部署到 CloudKit。Production schema 只能增加不能删除，字段要一次定好；`CKAsset` 不能放进 `encryptedValues`；blob 先于节点上传由引擎 `next_saves` 保证；iOS 只需要下载端（不能插入图片）。约 4–5 天。
   2026-11-28 代码已完成（main 71de3c5、21e0704），等待手动步骤后才能勾选：① 用开发签名的 build 在 Development 环境保存一次 Blob，生成 schema；② 在 CloudKit Dashboard 把以下内容部署到 Production：记录类型 `Blob`（recordName = `flowie_sync::blob_name`，即 `<sha256>.<ext>`），字段 `file` Asset、`width` Int(64)、`height` Int(64)、`mime` String，均为普通字段、无需索引（见 docs/sync.md「CloudKit schema」）；③ Mac→iPhone 真机测试：图片先于条目上传、iPhone 上占位图换成图片且页面不跳。注意：本版之前已经同步过的图片条目不会补传文件，只有条目再次发送（编辑、重新登录、换账户、首次启用 iCloud）时才上传。Blob 删除照旧忽略，不做 GC。
   2026-11-28 ①② 已完成：Mac 开发签名版（`8923852`）在 Development 上传图片生成 `Blob`，已部署到 Production（`file` ASSET，`width`/`height` INT64，`mime` STRING；Dashboard 自动加的 QUERYABLE/SORTABLE/SEARCHABLE 索引无害）。只剩 ③ Mac→iPhone 真机测试。
+  2026-11-28 iPad 收不到 Blob 已修（main fe4de43）：iPad 增量 fetch 拿到了「带」条目但文件没留下，根因未能复现确认（当时没有日志；iPad 上的 build 已含 Blob 代码，全量 fetch 和新装 iPhone 都正常，怀疑 CKSyncEngine 增量/后台 fetch 交来的 `Blob` 没带下载文件，被静默丢弃，change token 越过后不会再来）。修法：每次 fetch 结束后向 iCloud 按名补取「条目引用、本机却没有」的图片（`NativeSync::missing_files` → `CKDatabase.records(for:)`），Mac 同样生效；每个收发的 `Blob` 都写 os_log（subsystem `flowie.spokey.cn`，category `icloud`），Debug 版另写 App Group 里的 `sync-debug.log`（256 KB 轮转）。iPad 真机已验证：图片落到 `flowie.sqlite.images/77/…jpg`，`blobs` 有 258×258 一行，按名补取路径也在真机上走通。下次再丢文件，看日志里的 `fetched Blob …:` 一行即可定位。
   2026-11-28 iPhone Air 全新安装首次同步：Mac 上加的图片（「带」）正常下载并显示 ✅。iPad（加图前已在同步、增量收到该条）却没有存下文件，排查中。
 - [ ] 同步 P5 增强项（按需排期） `low` `#p5`
   候选项：以 `sync_base` 为共同祖先的三方文本合并（diff3）、自建端到端加密（E2EE，信封已预留 `enc` 字段）、Docker 镜像与对外自建部署文档、服务端 blob GC、分享包导入状态（`imports`）同步、共享子树（独立 zone）、文件夹 driver。
@@ -270,7 +271,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 22 项 · 已完成 60 项
+> 由 `to` 自动同步 · 未完成 19 项 · 已完成 63 项
 <!-- to:home:end -->
 
 ## 维护约定
