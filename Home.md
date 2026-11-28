@@ -122,16 +122,13 @@
 
 ## 浏览器端
 
-待办：[TODO-web](TODO-web)（未完成 17 / 已完成 0） · 文档：[浏览器端（M4）](Web-Client)
+待办：[TODO-web](TODO-web)（未完成 15 / 已完成 2） · 文档：[浏览器端（M4）](Web-Client)
 
 ### P0 基础 · Foundation
 
-- [ ] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 `high` `#web` `#web-p0` `#refactor`
-  见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
-- [ ] 前端工程：引入轻量框架与打包工具，按功能拆模块 `high` `#web` `#web-p0`
-  建议 Preact + Signals + Vite（开工前定稿）。保留类型化的 Worker RPC（`protocol.ts`），由 wasm 绑定生成或校验接口类型；`scripts/build-web.sh` 改走打包工具，Service Worker 缓存清单由构建生成；CI 加 `web` 类型检查与构建。
 - [ ] 本地优先：无 token 也能用，同步在设置里开关 `high` `#web` `#web-p0` `#sync`
   `Outline::open` 不再要求 `remote`，运行中可开关同步、换服务器（默认当前站点）。对齐桌面 Settings → Sync：关闭 / 自建服务器、状态框（最新与时间、同步中、失败原因）、顶栏同步图标、冲突副本（恢复为 bullet / 忽略）、从服务器重来、首次同步前快照、新设备不把未改动的教程并进去。
+  持久化：现在未调用 `navigator.storage.persist()`，OPFS 属 best-effort 存储，存储紧张时可能被清；Safari 对未安装的站点 7 天无交互会清脚本可写存储。本地优先后大纲可能只在浏览器里，必须申请持久化，并在设置里显示状态与导出提醒。
 - [ ] i18n 与外观：复用桌面 `locales/*.json`，主题、强调色、内容宽度 `medium` `#web` `#web-p0`
   文案走同一份 `en.json` / `zh-CN.json`（缺键检查纳入 `cargo test -p flowie-app i18n` 或 web 自己的检查）；语言默认跟随浏览器。主题 system / light / dark、强调色、窄 / 中 / 全宽（⌃⌘W 循环），视觉对齐桌面 macOS 风格。
 
@@ -173,7 +170,19 @@
 - [ ] 测试、CI、文档与静态托管 `medium` `#web` `#web-p4`
   端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
 
-> 由 `to` 自动同步 · 未完成 29 项 · 已完成 16 项 · [Archive](Archive)
+<details>
+<summary>已完成记录（2 项）</summary>
+
+- [x] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 `high` `#web` `#web-p0` `#refactor`
+  见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
+  2026-11-28 完成（da2f75d、dfd642a、4415608）：`flowie_doc::api`，ffi 用 uniffi remote 类型，Swift 接口不变；wasm 暴露全部方法（JSON 结果，UTF-16 偏移）。
+- [x] 前端工程：引入轻量框架与打包工具，按功能拆模块 `high` `#web` `#web-p0`
+  建议 Preact + Signals + Vite（开工前定稿）。保留类型化的 Worker RPC（`protocol.ts`），由 wasm 绑定生成或校验接口类型；`scripts/build-web.sh` 改走打包工具，Service Worker 缓存清单由构建生成；CI 加 `web` 类型检查与构建。
+  2026-11-28 完成（0774e8b、3795840）：Preact 11 + @preact/signals + Vite 8，按 core/worker/state/outline/chrome 拆分；构建生成 sw.js 缓存清单；改为 `flowie-server serve --web web/dist`；CI 新增 web job。
+
+</details>
+
+> 由 `to` 自动同步 · 未完成 27 项 · 已完成 18 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定
