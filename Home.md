@@ -63,7 +63,8 @@
 
 - [ ] iOS 真机实测、TestFlight 与 App Store 上架 `high` `#ios-v1` `#manual`
   App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。
-  剩余：真机联调（含 iCloud 同步，见 [TODO-sync](TODO-sync)）、`scripts/package-ios.sh --upload` 传 TestFlight、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。
+  2026-11-28 已传 TestFlight：iOS 1.1.0 (276，`a77ac15`) 与 (278，`2b454f8`)，均 VALID、Internal 组可装（看到全部构建），出口合规已免（`ITSAppUsesNonExemptEncryption=false`），2027-02-25 过期。同日 Mac 1.1.0 (279，`cf37347`，带 iCloud Production) 也进了 Mac TestFlight，可以在 Production 环境测 Mac↔iPhone/iPad。
+  剩余：用 TestFlight 版真机实测（Production iCloud：iPhone↔iPad、Mac↔iPhone，见 [TODO-sync](TODO-sync)；TestFlight 版设置里要显示自建同步）、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。外部测试另需填 Test Information（Beta 描述、反馈邮箱、隐私政策 URL、审核联系人）并过 Beta App Review，目前全空，只做内部测试可不填。
   定价与地区安排见本地私有笔记 `_private/iOS-Launch.md`（不公开推送）。
   分享扩展（`8923852`）待真机实测：从 Safari、备忘录分享网页与文字，App 在前台（iPad 分屏）时即时导入、在后台时回到前台导入。
 
@@ -86,6 +87,7 @@
   - [ ] 按窗口保存与恢复历史，真机实测 `medium` `#ios-1.1`
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
   - [x] iPad 单页占满宽度、打开第二页时动画收窄 `medium` `#ios-1.1`
+    2026-11-28 真机反馈：只有一个页面时页面占满整个屏幕、内容正常靠左，不再居中限宽；横屏双栏下打开第二页时，原页面以动画收窄成左栏、新页进右栏；后退到只剩一页时动画展开回全宽。见 [Sliding-Panes](Sliding-Panes) §1。
     2026-11-28 完成（2b454f8）：单页占满宽度、内容靠左；横屏打开第二页时以同一 .snappy 动画收窄成左栏，后退或滑回时展开；跟手滑动按进度插值（PaneLayout，ui-check 有单测）。模拟器 iPad Pro 13 横屏验证：换行重排、左栏光标在展开后保留。待真机确认手感；模拟器里前进再后退后 Home 的滚动位置回到了顶部，未查清是否本次引入。
 
 <details>
@@ -196,6 +198,7 @@
 - [ ] 打包上线带 iCloud 的 Mac App Store 版 `high` `#cloudkit` `#manual`
   使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
   2026-11-28 决定：不撤回审核中的 Mac App Store 1.0.0（不带 iCloud），等它过审上架后，再把带 iCloud 的版本作为 **1.1.0** 单独送审。理由：iCloud 尚未真机验证（iPad 收不到图片 Blob 正在排查），撤回会重新排队，首审塞进 iCloud 权限、同步与数据库迁移风险更高；1.0.0 → 1.1.0 升级时迁移会自动备份。顺序：1.0.0 过审 → 修好 iPad 图片同步并完成 sync:4 真机实测 → 版本号改 1.1.0、整理 CHANGELOG、`scripts/package-appstore.sh` 送审 → 1.1.0 上线后 iOS 送审。
+  2026-11-28 Mac 1.1.0 (279) 已传 Mac TestFlight（VALID，Internal 组可装），连 CloudKit Production，用于和 iOS TestFlight 版做 Mac↔iPhone 实测。首次上传被 App Store Connect 以 90046 拒收：发行 profile 的 `icloud-container-environment` 允许 Production 与 Development，签名里不写这个键会被当成空值；`cf37347` 让 `package-appstore.sh` 在 App Store 构建里显式写 `Production`。
 
 ### 长期 · Later
 
@@ -218,6 +221,7 @@
 - [x] 在 CloudKit Dashboard 核对 schema 并部署到 Production `high` `#cloudkit` `#manual`
   核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
   2026-11-27 已从 Development 删掉排查 HTTP 500 时留下的测试类型 `Probe`；Development 对 Production 的差异只剩 `Record`（`envelope ENCRYPTED STRING`），核对无误，待打磨完成后由维护者部署。
+  2026-11-28 维护者确认 `Record` 已部署到 Production（`Blob` 同日部署，见下）。
 - [x] M1 树语义收敛模型与推导层 P0.4b（2026-11-26） `#m1`
   独立收敛模型（`708bdf6`，`crates/flowie-core/tests/sync_model.rs`）修正了三处核心设计：`position` 带 `from` 供解环、清除使用墓碑集合、`新增优先` 仅看未删除子节点 `created`。
   P0.4b（`f96b7ea`）在 `Tree` 推导层（`index.moved`、`index.revived`）完成解环、复活与缺父节点等待，一律不写回；随后合并评审修复（`a0652ef`）。
