@@ -51,7 +51,8 @@
   - [x] 跟手横滑、左边缘拉侧栏、触控板两指滑动、VoiceOver `accessibilityScroll` @medium #ios-1.1
   - [ ] 按窗口保存与恢复历史，真机实测 @medium #ios-1.1
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
-- [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） @low #ios-1.2
+- [x] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） @low #ios-1.2
+  已完成（10a0fb5 拖动移动、eb3cf46 新窗口）：圆点拖动走 flowie_doc::drop（与桌面共用），整棵子树一次撤销，拒绝放进自己的后代；长按菜单改用 collection view 的菜单以便菜单与拖动衔接；可接收其他 app 拖来的文本/链接（每条一步撤销）。模拟器 UI 测试验证了跨栏拖动、位置与层级、撤销和新窗口。真机拖动手感、拖到屏幕边缘开窗、台前调度多窗口需真机确认。
 - [x] iOS 1.1 增强功能 @low #ios-1.1
   分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）。
   Mac 端接 iOS 的 Handoff（活动类型 flowie.spokey.cn.page）需要：Info.plist 声明 NSUserActivityTypes 同一类型、AppDelegate 实现 application(_:continue:restorationHandler:)（GPUI 没有这个回调，要在 flowie-app 的 macOS 平台层加 objc 钩子），读 userInfo 的 id（或 targetContentIdentifier `flowie:<id>`）后打开该页；Mac 发出活动则要在切换页面时 becomeCurrent。暂不做。
