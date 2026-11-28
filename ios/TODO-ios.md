@@ -2,7 +2,7 @@
 
 ## 进行中 · Now
 
-- [ ] Apple 开发者后台配置 App Group 与扩展 App ID @high #ios-v1 #manual
+- [x] Apple 开发者后台配置 App Group 与扩展 App ID @high #ios-v1 #manual
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
   2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
   3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。

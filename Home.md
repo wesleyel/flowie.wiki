@@ -57,15 +57,10 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 13 / 已完成 29） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 12 / 已完成 30） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
-- [ ] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
-  1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
-  2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
-  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。
-  `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
 - [ ] iOS 真机实测、TestFlight 与 App Store 上架 `high` `#ios-v1` `#manual`
   App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。
   剩余：真机联调（含 iCloud 同步，见 [TODO-sync](TODO-sync)）、`scripts/package-ios.sh --upload` 传 TestFlight、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。
@@ -113,8 +108,13 @@
 - [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） `low` `#ios-1.2`
 
 <details>
-<summary>已完成记录（11 项）</summary>
+<summary>已完成记录（12 项）</summary>
 
+- [x] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
+  1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
+  2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
+  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。
+  `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
 - [x] iOS 1.1 增强功能 `low` `#ios-1.1`
   分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）。
   Mac 端接 iOS 的 Handoff（活动类型 flowie.spokey.cn.page）需要：Info.plist 声明 NSUserActivityTypes 同一类型、AppDelegate 实现 application(_:continue:restorationHandler:)（GPUI 没有这个回调，要在 flowie-app 的 macOS 平台层加 objc 钩子），读 userInfo 的 id（或 targetContentIdentifier `flowie:<id>`）后打开该页；Mac 发出活动则要在切换页面时 becomeCurrent。暂不做。
@@ -250,7 +250,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 27 项 · 已完成 51 项
+> 由 `to` 自动同步 · 未完成 26 项 · 已完成 52 项
 <!-- to:home:end -->
 
 ## 维护约定
