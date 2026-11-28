@@ -33,7 +33,6 @@
   - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 @low #ios-v1.0.2
 - [ ] iPad 浮动小键盘也显示键盘工具栏 @low #ios-v1.0.2 #needs-device
   2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。开发者决定：**先记录、低优先级，不随 v1**；做完必须在 iPad 真机上测试（浮动键盘拖动、贴边、切回全尺寸键盘、接硬件键盘、Stage Manager 窗口）后才能勾选。方案：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
-
 - [ ] iOS v1 体验细节收尾与真机专项排查 @medium #ios-v1
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） @low #ios-v1.0.1
@@ -43,6 +42,12 @@
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 @medium #ios-v1
     2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。剩组字时按回车不拆行、长按返回路径列表、iPhone 实测。
   - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor @low #ios-v1
+    2026-11-28 实测（iPhone 17 模拟器，2000 个顶层 × 9 个子项 = 20 000 行，Home；Release，ms）：
+    - Rust `page()` 本身仅 4–5（Mac `page_timing`）；瓶颈在 UniFFI 逐字段把 `Vec<RowView>` 读成 Swift：`page()` 45–80（Debug 约 95）。
+    - 修复前：打开时 FFI 取行 50–77，`read()` 8，快照 16，首次布局 `remeasure` 对全部 2 万行 `reconfigureItems` 386（200 行时 235，多出约 150）；缩进 115–128（重读页面 71–77 + 视图 read 7 + 差异 7 + 动画快照 17–28）；单次按键 11–36（reconfigure 3–12，`dataSource.snapshot()` 复制 2 万项）；全部折叠 210–255，全部展开 320–330。
+    - 修复（main 35dd8f5）：新增 `Outline::page_packed`，整页打包为一个字节缓冲区，Swift 端 `Outline.pageRows(root:)` 解码（`PageRows.swift`），取行降到 12–37（Debug 约 57）；首次布局前无可见 cell 时 `remeasure` 不再重配全部行（0.03）。之后：缩进 75–80，打开中与行数相关部分约 15+8+14；按键不变。
+    - 结论：暂不做按 id 按需取行；打包读取已使打开和结构编辑低于 100 ms。
+    - 仍超 100 ms：全部折叠/展开 190–310，其中 Rust `expand_to_level` 自身约 125（Mac 内存库 85，2000 次 set_collapsed + commit，桌面同样受影响），动画快照 reconfigure 1997 行 80–135（改为大差异不动画只省 30–60，未采用）。若需优化，先看 flowie-doc 的 commit/tracked。
   - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 @low #ios-v1
   - [ ] iPad 侧栏与硬件键盘专项实测 @low #ios-v1
     2026-11-27 ios:4–8、ios:20 已在模拟器验证（XCUITest 发 Tab/⇧Tab/⌘Z/⇧⌘Z/⇧⌘↑/⌘↩，硬件键盘模式用私有开关模拟）；浮动键盘下不留白、Stage Manager 坐标、真机硬件键盘下快捷栏与 ⌘ 菜单仍待真机实测。键位按桌面：⌘↑/⌘↓ 折叠/展开、⇧⌘↑/↓ 移动、⇧⌘M 移动到、⌘] 进入、⇧⌘⌫ 删除（未加 ⌘.）。
