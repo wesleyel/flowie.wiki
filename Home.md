@@ -165,25 +165,27 @@
 
 ## 排期与发布
 
-待办：[TODO-release](TODO-release)（未完成 5 / 已完成 3） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan) · [截图脚本提速](Screenshot-Speed)
+待办：[TODO-release](TODO-release)（未完成 1 / 已完成 8） · 文档：[下一阶段排期：1.0 → 同步 → Linux → iOS → 浏览器](Release-Plan) · [截图脚本提速](Screenshot-Speed)
 
 ### 进行中 · Now
 
 - [ ] Mac App Store 正式版上架（由维护者明确确认后执行） `medium` `#release` `#manual`
   在维护者明确确认之前，不增加 App Store build ID、不上传、不送审，也不自动上架。
   带 CloudKit 的 Mac App Store 版同时是 iOS v1 的发布门槛（见 [Release-Plan](Release-Plan) §3.11、[iOS §8](iOS-Cross-Platform)）。
-- [ ] 截图脚本提速 `medium` `#tooling`
-  只做时间优化，不做无头截图。计划与实测见 [Screenshot-Speed](Screenshot-Speed)。
-  - [ ] macOS：shot.idle 按动画结束截图，去掉固定等待
-    见 [Screenshot-Speed](Screenshot-Speed) §2.1。
-  - [ ] iOS：少截帧（3 帧稳定、无光标不补拍）、相同构建不重装
-    见 [Screenshot-Speed](Screenshot-Speed) §2.2。
-  - [ ] iOS：每个设备 × 语言一台模拟器，并行截
-    见 [Screenshot-Speed](Screenshot-Speed) §2.3。
 
 <details>
-<summary>已完成记录（3 项）</summary>
+<summary>已完成记录（5 项）</summary>
 
+- [x] 截图脚本提速 `medium` `#tooling`
+  只做时间优化，不做无头截图。计划与实测见 [Screenshot-Speed](Screenshot-Speed)。
+  - [x] macOS：shot.idle 按动画结束截图，去掉固定等待
+    见 [Screenshot-Speed](Screenshot-Speed) §2.1。
+  - [x] iOS：少截帧（3 帧稳定、无光标不补拍）、相同构建不重装
+    见 [Screenshot-Speed](Screenshot-Speed) §2.2。
+  - [x] iOS：每个设备 × 语言一台模拟器，并行截
+    见 [Screenshot-Speed](Screenshot-Speed) §2.3。
+- [x] 官网改版：现代化首页（全平台、定价、GitHub Star、iCloud 同步） `medium` `#website`
+  按设计系统 https://claude.ai/artifact/Levn6g7FqkZR4ixoQyrfVD 实现 website/：Hero 设备组合、全平台卡片、功能 bento、定价（Mac/iOS 同价 $4.99 早鸟，成熟后 $9.99；App Store 版含 iCloud 同步）、GitHub Star、FAQ、页脚；下载/隐私/条款页同步换样式。
 - [x] M0 1.0.0 桌面三端验收结案（2026-11-26） `#m0` `#release`
   [PR #10](https://github.com/wesleyel/flowie/pull/10) [CI](https://github.com/wesleyel/flowie/actions/runs/45779682788) 通过，三端独立测试库验收结案，`BASELINE` 冻结为 5、`MIGRATIONS` 保持为空：
   - macOS（Apple Silicon 实机）：首启教程、编辑排序、确定性日记、星标、软删除与恢复、撤销/重做、重启持久化、永久删除取消/确认、过新库横幅不插教程、旧 RC 库保留原数据。未覆盖中文输入法、拖拽及文件对话框。
@@ -283,7 +285,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 22 项 · 已完成 64 项
+> 由 `to` 自动同步 · 未完成 18 项 · 已完成 69 项
 <!-- to:home:end -->
 
 ## 维护约定
