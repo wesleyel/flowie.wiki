@@ -122,40 +122,10 @@
 
 ## 浏览器端
 
-待办：[TODO-web](TODO-web)（未完成 15 / 已完成 2） · 文档：[浏览器端（M4）](Web-Client)
-
-### P0 基础 · Foundation
-
-- [ ] 本地优先：无 token 也能用，同步在设置里开关 `high` `#web` `#web-p0` `#sync`
-  `Outline::open` 不再要求 `remote`，运行中可开关同步、换服务器（默认当前站点）。对齐桌面 Settings → Sync：关闭 / 自建服务器、状态框（最新与时间、同步中、失败原因）、顶栏同步图标、冲突副本（恢复为 bullet / 忽略）、从服务器重来、首次同步前快照、新设备不把未改动的教程并进去。
-  持久化：现在未调用 `navigator.storage.persist()`，OPFS 属 best-effort 存储，存储紧张时可能被清；Safari 对未安装的站点 7 天无交互会清脚本可写存储。本地优先后大纲可能只在浏览器里，必须申请持久化，并在设置里显示状态与导出提醒。
-- [ ] i18n 与外观：复用桌面 `locales/*.json`，主题、强调色、内容宽度 `medium` `#web` `#web-p0`
-  文案走同一份 `en.json` / `zh-CN.json`（缺键检查纳入 `cargo test -p flowie-app i18n` 或 web 自己的检查）；语言默认跟随浏览器。主题 system / light / dark、强调色、窄 / 中 / 全宽（⌃⌘W 循环），视觉对齐桌面 macOS 风格。
-
-### P1 编辑 · Editing
-
-- [ ] 富文本行：渲染 markup，编辑行显示源码 `high` `#web` `#web-p1`
-  `**粗**`、`*斜*`、`~~删~~`、`` `码` ``、`==高亮==`、`{red}颜色{/}`、`[label](url)`、`flowie:` 链接、裸 URL、`#tag`、`@mention`、日期（点击搜同日期 bullet）、行内与块数学（KaTeX，编辑时在行下预览）。标记符只在正在编辑的行显示，用 `markup` runs 渲染。
-- [ ] 键盘编辑对齐桌面 `high` `#web` `#web-p1`
-  Enter 在光标处拆分（`keys::enter`）、行首 Backspace 合并到上一行、Shift-Enter 编辑 / 离开备注（含原「备注编辑」待办）、⌘Enter 完成、⌘↑/⌘↓ 折叠展开、⌃1–4 / ⌃0 层级、⌘⇧↑/↓ 移动、⌘⇧Backspace 删除、方向键跨行保持列、⌘⌥↑/↓ 页首页尾、撤销重做后恢复光标（`Outcome` 的 caret）。
-- [ ] 块类型、`/` 命令菜单、格式快捷键与格式菜单、#/@ 补全 `high` `#web` `#web-p1`
-  H1–H3、正文、待办、编号、引用、代码块、图片；⌘⌥0–8；`/`（含中文输入法的 `、`）菜单：块类型、颜色、高亮、数学、日期、链接、镜像、移动；⌘B ⌘I ⌘E ⌘M ⌘K ⌘⇧Y（`toggle_format`）；选中文字时的浮动格式菜单；`#` / `@` 补全。注意输入法组字期间不触发。
-- [ ] 选择模式、剪贴板与拖动排序 `medium` `#web` `#web-p1`
-  Esc 选整条，Shift-↑/↓ 与拖过多行扩展，批量缩进、移动、完成、删除；复制粘贴多行与 Markdown / 纯文本子树互转（对齐 `outline/clipboard.rs`）；拖动重排（`drop_place` / `drop_bullet`，含多选，原「拖动排序」待办）。
-- [ ] 镜像、链接到 bullet、反链、移动到… `medium` `#web` `#web-p1`
-  ⌘⌥M 镜像（两处同步编辑）；⌘⇧K 或 `[[` 链接到 bullet 或在 Home 新建页；页底反链；⌘⇧M 移动到已有 bullet 或 Home 新页。
-
-### P2 导航与页面 · Pages
-
-- [ ] 导航：前进后退、⌘P 跳转、页内搜索、已存搜索、星标、隐藏已完成 `medium` `#web` `#web-p2`
-  鼠标侧键与 ⌘⌥← / ⌘⌥→ 前进后退并恢复搜索与滚动位置；⌘[ / ⌘] / ⌘⇧H；⌘P 跳转（星标、已存搜索、任意 bullet、无匹配时在 Home 新建页）；⌘F 搜索、⌘G / ⌘⇧G 跳匹配、保存搜索；⌘⇧S 星标；⌘O 隐藏已完成；页面标题行（zoom title）可编辑。
-- [ ] 日记、日历与废纸篓 `medium` `#web` `#web-p2`
-  ⌘⇧D 今天、前一天 / 后一天；⌘⇧C 日历（点日打开日记页，⌥点列出该日期的 bullet）；废纸篓页面（列出、恢复、30 天后清理）。
+待办：[TODO-web](TODO-web)（未完成 5 / 已完成 12） · 文档：[浏览器端（M4）](Web-Client)
 
 ### P3 文件与设置 · Files & Settings
 
-- [ ] 导入导出与 `.flowie` 分享包 `medium` `#web` `#web-p3`
-  文件选择器与拖入导入 OPML / Markdown / 文本（Workflowy 导出可用，可多选）；导出 OPML / Markdown / 纯文本（选中或整页）为下载文件；`.flowie` 包预览、Import a Copy / Update（三方合并，预览期间大纲变化时刷新对照）与导出（含附件）。⌘⇧I / ⌘⇧E。
 - [ ] 图片：上传、粘贴、拖入，本地模式存图 `medium` `#web` `#web-p3`
   含原「浏览器内上传图片」待办。`ImageDir` 在 wasm 上不能用 `std::fs`：本地模式改存 OPFS 或 SQLite blob，同步模式上传到 `/v1/blobs/` 并在 bullet 之前送出；离线时排队。
 - [ ] 设置页与教程大纲 `medium` `#web` `#web-p3`
@@ -171,7 +141,7 @@
   端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
 
 <details>
-<summary>已完成记录（2 项）</summary>
+<summary>已完成记录（12 项）</summary>
 
 - [x] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 `high` `#web` `#web-p0` `#refactor`
   见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
@@ -179,10 +149,33 @@
 - [x] 前端工程：引入轻量框架与打包工具，按功能拆模块 `high` `#web` `#web-p0`
   建议 Preact + Signals + Vite（开工前定稿）。保留类型化的 Worker RPC（`protocol.ts`），由 wasm 绑定生成或校验接口类型；`scripts/build-web.sh` 改走打包工具，Service Worker 缓存清单由构建生成；CI 加 `web` 类型检查与构建。
   2026-11-28 完成（0774e8b、3795840）：Preact 11 + @preact/signals + Vite 8，按 core/worker/state/outline/chrome 拆分；构建生成 sw.js 缓存清单；改为 `flowie-server serve --web web/dist`；CI 新增 web job。
+- [x] 本地优先：无 token 也能用，同步在设置里开关 `high` `#web` `#web-p0` `#sync`
+  `Outline::open` 不再要求 `remote`，运行中可开关同步、换服务器（默认当前站点）。对齐桌面 Settings → Sync：关闭 / 自建服务器、状态框（最新与时间、同步中、失败原因）、顶栏同步图标、冲突副本（恢复为 bullet / 忽略）、从服务器重来、首次同步前快照、新设备不把未改动的教程并进去。
+  持久化：现在未调用 `navigator.storage.persist()`，OPFS 属 best-effort 存储，存储紧张时可能被清；Safari 对未安装的站点 7 天无交互会清脚本可写存储。本地优先后大纲可能只在浏览器里，必须申请持久化，并在设置里显示状态与导出提醒。
+- [x] i18n 与外观：复用桌面 `locales/*.json`，主题、强调色、内容宽度 `medium` `#web` `#web-p0`
+  文案走同一份 `en.json` / `zh-CN.json`（缺键检查纳入 `cargo test -p flowie-app i18n` 或 web 自己的检查）；语言默认跟随浏览器。主题 system / light / dark、强调色、窄 / 中 / 全宽（⌃⌘W 循环），视觉对齐桌面 macOS 风格。
+- [x] 富文本行：渲染 markup，编辑行显示源码 `high` `#web` `#web-p1`
+  `**粗**`、`*斜*`、`~~删~~`、`` `码` ``、`==高亮==`、`{red}颜色{/}`、`[label](url)`、`flowie:` 链接、裸 URL、`#tag`、`@mention`、日期（点击搜同日期 bullet）、行内与块数学（KaTeX，编辑时在行下预览）。标记符只在正在编辑的行显示，用 `markup` runs 渲染。
+- [x] 键盘编辑对齐桌面 `high` `#web` `#web-p1`
+  Enter 在光标处拆分（`keys::enter`）、行首 Backspace 合并到上一行、Shift-Enter 编辑 / 离开备注（含原「备注编辑」待办）、⌘Enter 完成、⌘↑/⌘↓ 折叠展开、⌃1–4 / ⌃0 层级、⌘⇧↑/↓ 移动、⌘⇧Backspace 删除、方向键跨行保持列、⌘⌥↑/↓ 页首页尾、撤销重做后恢复光标（`Outcome` 的 caret）。
+- [x] 块类型、`/` 命令菜单、格式快捷键与格式菜单、#/@ 补全 `high` `#web` `#web-p1`
+  H1–H3、正文、待办、编号、引用、代码块、图片；⌘⌥0–8；`/`（含中文输入法的 `、`）菜单：块类型、颜色、高亮、数学、日期、链接、镜像、移动；⌘B ⌘I ⌘E ⌘M ⌘K ⌘⇧Y（`toggle_format`）；选中文字时的浮动格式菜单；`#` / `@` 补全。注意输入法组字期间不触发。
+- [x] 选择模式、剪贴板与拖动排序 `medium` `#web` `#web-p1`
+  Esc 选整条，Shift-↑/↓ 与拖过多行扩展，批量缩进、移动、完成、删除；复制粘贴多行与 Markdown / 纯文本子树互转（对齐 `outline/clipboard.rs`）；拖动重排（`drop_place` / `drop_bullet`，含多选，原「拖动排序」待办）。
+- [x] 镜像、链接到 bullet、反链、移动到… `medium` `#web` `#web-p1`
+  ⌘⌥M 镜像（两处同步编辑）；⌘⇧K 或 `[[` 链接到 bullet 或在 Home 新建页；页底反链；⌘⇧M 移动到已有 bullet 或 Home 新页。
+- [x] 导航：前进后退、⌘P 跳转、页内搜索、已存搜索、星标、隐藏已完成 `medium` `#web` `#web-p2`
+  鼠标侧键与 ⌘⌥← / ⌘⌥→ 前进后退并恢复搜索与滚动位置；⌘[ / ⌘] / ⌘⇧H；⌘P 跳转（星标、已存搜索、任意 bullet、无匹配时在 Home 新建页）；⌘F 搜索、⌘G / ⌘⇧G 跳匹配、保存搜索；⌘⇧S 星标；⌘O 隐藏已完成；页面标题行（zoom title）可编辑。
+- [x] 日记、日历与废纸篓 `medium` `#web` `#web-p2`
+  ⌘⇧D 今天、前一天 / 后一天；⌘⇧C 日历（点日打开日记页，⌥点列出该日期的 bullet）；废纸篓页面（列出、恢复、30 天后清理）。
+  2026-11-28 完成：日历弹窗按月浏览并标记已有日记；选择日期打开日记，⌥ 点击按 date:YYYY-MM-DD 搜索；⌘⇧D 打开今天、⌘⇧←/→ 切换相邻日记；⌘⇧C 打开日历；顶栏废纸篓可恢复条目，读取时清理 30 天前数据。cd web && npm run check && npm run build、cargo test -p flowie-doc --locked、scripts/wasm-check.sh 通过。补充 web/src/outline/rich.css 修复此次未提交 web 行渲染引用的缺失样式表。
+- [x] 导入导出与 `.flowie` 分享包 `medium` `#web` `#web-p3`
+  文件选择器与拖入导入 OPML / Markdown / 文本（Workflowy 导出可用，可多选）；导出 OPML / Markdown / 纯文本（选中或整页）为下载文件；`.flowie` 包预览、Import a Copy / Update（三方合并，预览期间大纲变化时刷新对照）与导出（含附件）。⌘⇧I / ⌘⇧E。
+  2026-11-29 完成：顶栏 ⇅ 与 ⌘⇧I（直接弹文件选择）/ ⌘⇧E 打开「导入与导出」；选择或拖入的文件放到当前页面末尾；导出当前页面（未在页面内时为主页）为 Markdown / 纯文本 / OPML / `.flowie`。分享包预览后按桌面逻辑导入（首次保留 ID，已导入过则为新 ID 副本）或更新（冲突逐条显示「你的 / 分享包」并选择），提交前若大纲已变则刷新对照并提示。未做：选中多条导出（web 暂无多选）、导出对话框的标题 / 描述 / 作者、分享包图片（wasm 无 `image_dir`，随 web:13 处理）。`flowie-wasm` 新增 `import_export_and_packages` 测试；`scripts/wasm-check.sh`、`npm run check`、`scripts/build-web.sh` 通过。
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 27 项 · 已完成 18 项 · [Archive](Archive)
+> 由 `to` 自动同步 · 未完成 17 项 · 已完成 28 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定
