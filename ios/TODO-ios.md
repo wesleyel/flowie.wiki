@@ -5,11 +5,13 @@
 - [ ] Apple 开发者后台配置 App Group 与扩展 App ID @high #ios-v1 #manual
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
   2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
+  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。
   `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
 - [ ] iOS 真机实测、TestFlight 与 App Store 上架 @high #ios-v1 #manual
   App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。
   剩余：真机联调（含 iCloud 同步，见 [TODO-sync](TODO-sync)）、`scripts/package-ios.sh --upload` 传 TestFlight、核对并提交商店元数据与截图、满足 [iOS §8](iOS-Cross-Platform) 门槛（带 CloudKit 的 Mac App Store 版已上线）后正式上架。
   定价与地区安排见本地私有笔记 `_private/iOS-Launch.md`（不公开推送）。
+  分享扩展（`8923852`）待真机实测：从 Safari、备忘录分享网页与文字，App 在前台（iPad 分屏）时即时导入、在后台时回到前台导入。
 
 ## 待办 · Next
 
@@ -50,10 +52,11 @@
   - [ ] 按窗口保存与恢复历史，真机实测 @medium #ios-1.1
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
 - [ ] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） @low #ios-1.2
-- [ ] iOS 1.1 增强功能 @low #ios-1.1
+- [x] iOS 1.1 增强功能 @low #ios-1.1
   分享扩展（写 inbox 文件由主 App 导入，上线后约 4 周）。
   Mac 端接 iOS 的 Handoff（活动类型 flowie.spokey.cn.page）需要：Info.plist 声明 NSUserActivityTypes 同一类型、AppDelegate 实现 application(_:continue:restorationHandler:)（GPUI 没有这个回调，要在 flowie-app 的 macOS 平台层加 objc 钩子），读 userInfo 的 id（或 targetContentIdentifier `flowie:<id>`）后打开该页；Mac 发出活动则要在切换页面时 becomeCurrent。暂不做。
   iOS 状态恢复仍由 LaunchMemory 负责（整条历史、滚动与光标，离开一小时后回到今天），Handoff 活动不另作恢复，免得覆盖这条规则。
+  分享扩展已完成（`8923852`）：扩展只写 App Group 下 `inbox/<UUID>.json`（临时文件再 rename），主 App 启动、回到前台或收到 Darwin 通知时导入到分享当天的日记，存盘后才删文件；首条的 id 由分享 UUID 派生（UUIDv5），重复导入不会重复添加。仅文字与网址，不含图片。剩余后台注册与真机实测见 ios:1、ios:2。
 
 ## 已完成 · Done
 

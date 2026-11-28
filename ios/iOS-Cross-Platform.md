@@ -141,7 +141,7 @@ Workflowy（点圆点进入、折叠环、移动到选择器）、幕布（中�
 
 - **App Group 容器**：数据库放 `group.flowie.spokey.cn` 下 `Library/Application Support/Flowie/`（自动从旧 Application Support 原子迁入），预留给未来扩展。
 - **速记**：`AddToJournal`（后台主进程写入 `capture::append`）、`WriteInJournal`（打开今天并定位末尾空行，供主屏快捷操作、WidgetKit 控制中心扩展 `JournalControl`、Action Button 使用；扩展不链 Rust、不碰数据库）。
-- **分享扩展（iOS 1.1）**：写 inbox 文件由主 App 导入，避免多进程写 SQLite。
+- **分享扩展（iOS 1.1）**：扩展 `Share` 只链 `FlowieInbox`（无 Rust），把文字与网址（不含图片，§2.2）原子写成 App Group 下 `inbox/<UUID>.json`；主 App 启动、回到前台或收到 Darwin 通知时导入到分享当天的日记（网址成为以首行为名的 `[标题](url)`，其余每行一条），存盘后才删文件。首条 id 由分享 UUID 派生，文件在存盘后、删除前遗留也不会重复添加。避免多进程写 SQLite。
 - **后台生命周期**：进入后台与变为非活跃前必须先 `end_edit`（含组字与打开的备注）再 `flush`，释放锁防 `0xdead10cc`。
 - **App Review**：Rust 静态库与自带 SQLite 无风险；复用 macOS 隐私清单；无 App 内账号不涉 5.1.1(v)；满足 4.2.3 独立离线可用。
 
