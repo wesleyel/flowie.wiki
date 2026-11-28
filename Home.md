@@ -61,7 +61,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 4 / 已完成 42） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 9 / 已完成 42） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -76,6 +76,20 @@
 
 - [ ] iPad 浮动小键盘也显示键盘工具栏 `low` `#ios-v1.0.2` `#needs-device`
   2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。开发者决定：**先记录、低优先级，不随 v1**；做完必须在 iPad 真机上测试（浮动键盘拖动、贴边、切回全尺寸键盘、接硬件键盘、Stage Manager 窗口）后才能勾选。方案：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
+- [ ] 折叠切换按钮仅在页面层级超过 2 层时包含「全部展开」，否则只在「全部折叠 ↔ 展开一级」二态切换 `medium` `#ios-1.1`
+  2026-11-28 真机反馈（截图左栏只有 2 层子项时，第 2 次点展开一级已完全展开，第 3 次点「全部展开」画面无变化）。
+  定位：`OutlineStore.swift:761-772`（`FoldLevel.after` 固定三态循环 `.collapseAll → .two → .expandAll`）、`Shell.swift:1003-1007, 1076-1089`（`FoldButton`）、`crates/flowie-core/src/tree/ops.rs:354-364`（`Tree::expand_to_level`：`levels=1` 折叠顶层、`levels=2` 展开第一层子项并折叠孙项、`usize::MAX` 全部展开）。
+  注意：不能只看当前 `page.rows` 的 `depth`（处于「全部折叠」时 `page.rows` 只有 `depth == 0` 行，`flatten.rs:78` 已跳过折叠子树），需由 Rust/FFI 按当前页 `root` 与 `hide_completed`（及镜像展开规则，忽略 `collapsed`）判断可见子树深度是否 > 2（即是否存在有可见子项的第 2 层节点）；仅当 > 2 层时才纳入 `.expandAll`，否则二态切换。
+- [ ] 右上角工具栏支持自定义配置（默认仅显示展开/折叠），其余功能收入「…」二级菜单，并统一优化图标语义 `medium` `#ios-1.1`
+  2026-11-28 方案调整（替代原底角 `.bottomBar` 方案）：
+  1. 工具栏自定义卡片：点击右上角「…」菜单中的「配置工具栏…」弹出 sheet 卡片，通过 `Toggle` 让用户选择哪些操作常驻在右上角工具栏（本机偏好 `UserDefaults` 持久化）。
+  2. 默认精简：除「…」外，右上角默认只额外显示**「展开/折叠」**（`FoldButton`）这一个按钮（不再默认堆叠「返回上一级」「阅读模式」等）。
+  3. 二级菜单收纳：未固定到右上角的功能全部收入「…」（`PageMenu`，`Shell.swift:1094-1139`），按职责用二级菜单（`Menu`）分组组织（如折叠层级选择、页面导航/上级、视图开关等），保持一级菜单干净。
+  4. 图标语义优化：排查并替换易混淆的 SF Symbols（如 `Up a Level` 当前用 `arrow.up` 与行「上移」重名冲突；`FoldButton` 中性态 `chevron.up.chevron.down` 像下拉选择器且四态视觉语言割裂；日记前后天与历史前进/后退同为 `<` `>` 等）。
+- [ ] 「返回上一级」改为在当前栏原地切换，不新开页面 `high` `#ios-1.1`
+  2026-11-28 真机反馈与确认。
+  定位：`Shell.swift:994-1002`（`c389ed9` 新增的 `Up a Level` 按钮）调了 `open(info.path.last.map { .bullet($0.id) } ?? .home, opener: info.id)`，走 `nav.open(..., from: slot.position)`（`PageHistory.swift:141-156`）：在右栏点会压入新历史项把当前子页挤到左栏（若左栏本就是父页则变成 `[父, 子, 父]`）；在左栏点更会截断并冲掉右栏正在编辑的页面。此外直接包 `.bullet($0.id)` 未经 `store.pageRef(bullet:)`（`OutlineStore.swift:217`），父节点若是日记页会当普通条目打开。
+  已确认范围：`Up a Level` 按钮、快捷键 `⌘[`（`Navigation.zoomOut`，`Shell.swift:190`）以及点击顶部标题弹出的面包屑路径菜单（`Breadcrumbs`，`Shell.swift:1038`）**全部改为当前栏原地切换** `nav.replace(at: slot.position, ...)`（`Shell.swift:136-142`、`PageHistory.swift:184-191`），保留另一栏与其余历史不动，支持传入 `reveal` 在父页高亮刚退出的行，并统一经 `store.pageRef(bullet:)` 识别日记页。
 
 ### 长期 · Later
 
@@ -89,6 +103,16 @@
   - [x] iPad 单页占满宽度、打开第二页时动画收窄 `medium` `#ios-1.1`
     2026-11-28 真机反馈：只有一个页面时页面占满整个屏幕、内容正常靠左，不再居中限宽；横屏双栏下打开第二页时，原页面以动画收窄成左栏、新页进右栏；后退到只剩一页时动画展开回全宽。见 [Sliding-Panes](Sliding-Panes) §1。
     2026-11-28 完成（2b454f8）：单页占满宽度、内容靠左；横屏打开第二页时以同一 .snappy 动画收窄成左栏，后退或滑回时展开；跟手滑动按进度插值（PaneLayout，ui-check 有单测）。模拟器 iPad Pro 13 横屏验证：换行重排、左栏光标在展开后保留。待真机确认手感；模拟器里前进再后退后 Home 的滚动位置回到了顶部，未查清是否本次引入。
+  - [ ] 修复双栏下点击前进/后退按钮时新栏宽度动画导致文字反复重排卡顿 `high` `#ios-1.1`
+    2026-11-28 真机反馈：分双栏时点击左上 `<` / `>` 按钮，新滑入的一栏宽度不断变化，导致文字排版反复换行卡顿；用手指横滑则不会。
+    根因定位：
+    1. 按钮与手势的挂载时机差异（主因）：`PagesView`（`Shell.swift:577`）静止时 `nav.moving == false`，屏外相邻页不在视图树中。手指横滑时 `dragged()`（`Shell.swift:643-648`）在**无动画**事务下先设 `nav.moving = true`，相邻栏 `PaneContent`（`NavigationStack` → `OutlinePage`）直接以目标半屏宽 `W/2` 完成首次布局，后续拖动与松手 `.snappy` 动画只改 `.offset(x:)`，宽度恒定不重排。而点击 `<` / `>`（`nav.back()` / `forward()`，`Shell.swift:156-174`，以及 `go(to:)` / `open()`）在 `withAnimation(.snappy)` **动画事务内部**同时把 `nav.moving` 置 `true` 并改 `history.index`，新插入的 `UIViewControllerRepresentable`（`UINavigationController` + `OutlinePageController`）首次从初始 `0`（或默认 `390pt`）设到 `place.width`（`W/2`）的 frame 变化被并入 `.snappy` 动画逐帧插值。
+    2. 逐帧重排放大开销：`OutlinePageController` 每帧宽度变化都会触发 `UICollectionViewCompositionalLayout` 对可见 `RowCell` 调 `preferredLayoutAttributesFitting` → `UITextView.sizeThatFits`（`OutlinePage.swift:1951-2003`）重新折行；且宽度每跨约 31pt 改变 `RowMetrics.maxIndent`（`OutlinePage.swift:102-103`）时，`viewWillLayoutSubviews`（`OutlinePage.swift:459-480`）调 `remeasure()` 对**整页全部 item** 执行 `reconfigureItems` + `dataSource.apply`。
+    3. 另：`index` 在 `0 ↔ 1`（单页全宽 `W` ↔ 双栏半宽 `W/2`，`PageHistory.swift:256-272`）动画切换时，`entries[0]` 的 `.frame(width: place.width)` 也会逐帧插值触发上述重排。
+  - [ ] 双指扩张手势允许将当前页展开占满整个窗口 `medium` `#ios-1.1`
+    2026-11-28 真机需求与确认。
+    定位：`Navigation` 已有单栏开关 `@Published var singlePane = false` 与 `twoPanes`（`Shell.swift:51, 67`，并随 `LaunchMemory.Place` 按窗口持久化，`Shell.swift:300`），目前仅能从右上「…」菜单的「双栏」开关切换（`Shell.swift:1119-1124`）。手势层 `PageSwipe` 限定 `maximumNumberOfTouches = 1`（`PageSwipe.swift:19`），`UICollectionView` 与 `BulletTextView` 均未占用缩放手势，加 `UIPinchGestureRecognizer`（兼容触控板双指张开/捏合）无手势冲突。
+    已确认交互：① 在左栏（`H[i-1]`）双指扩张时，先将历史游标切到左栏再设 `singlePane = true`（确保手指所在页展开占满整窗），在右栏扩张则展开右栏（`H[i]`）；② 单栏状态下（满足双栏宽度且历史 > 1 页）支持**双指捏合**对称恢复双栏（`singlePane = false`）；③ 宽度 `W/2 ↔ W` 过渡与 `ios:38` 的宽度重排优化一并处理。
 
 <details>
 <summary>已完成记录（19 项）</summary>
@@ -289,7 +313,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 17 项 · 已完成 71 项
+> 由 `to` 自动同步 · 未完成 22 项 · 已完成 71 项
 <!-- to:home:end -->
 
 ## 维护约定
