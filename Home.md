@@ -69,8 +69,8 @@
 
 ### 待办 · Next
 
-- [ ] iPad 浮动小键盘也显示键盘工具栏 `medium` `#ios-v1`
-  2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。方案待开发者确认：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
+- [ ] iPad 浮动小键盘也显示键盘工具栏 `low` `#ios-v1.0.2` `#needs-device`
+  2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。开发者决定：**先记录、低优先级，不随 v1**；做完必须在 iPad 真机上测试（浮动键盘拖动、贴边、切回全尺寸键盘、接硬件键盘、Stage Manager 窗口）后才能勾选。方案：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
 - [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
