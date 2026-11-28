@@ -7,16 +7,12 @@
 <!-- to:home:start -->
 ## 桌面端、Linux 与用户反馈
 
-待办：[TODO-desktop](TODO-desktop)（未完成 6 / 已完成 7） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
+待办：[TODO-desktop](TODO-desktop)（未完成 5 / 已完成 7） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
 
 ### 待办 · Next
 
 - [ ] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 `low` `#linux`
   Ubuntu 预览验收发现的已知问题，取消/确认功能正常，不阻塞发布（见 [Linux](Linux)）。
-- [ ] Windows / Linux 不编译、不展示 iCloud 同步 `low` `#desktop`
-  2026-11-28 开发者要求：iCloud 同步只属于 macOS，Windows / Linux 构建里既不编译也不展示。
-  现状（main db22111）：设置 → 同步的「iCloud」选项已用 `cfg!(target_os = "macos")` 隐藏（settings/sync.rs:65），但 `flowie-cloudkit` 仍是 flowie-app 的无条件依赖，在别的系统上编译成空壳（`entitled()` 返回 false，bridge 全是空函数）；outline/sync.rs 的 `SyncConfig::icloud`、`icloud_unavailable`、`access_text`、iCloud 状态与 `CloudDriver` 分支在所有平台都编译。
-  要做：flowie-app/Cargo.toml 把 `flowie-cloudkit` 移到 `[target.'cfg(target_os = "macos")'.dependencies]`；iCloud 相关代码与状态文案用 `#[cfg(target_os = "macos")]` 隔开；设置文件里的 `icloud` 字段在非 macOS 上照常读写、保留原值（不丢字段），读到 `icloud = true` 时按同步关闭处理，不显示 iCloud 状态。i18n 文案保持两端一致，不按平台删 key。验收：Windows / Linux 的 `cargo tree -p flowie-app` 里没有 flowie-cloudkit，`cargo clippy --workspace --all-targets` 在三端都通过，设置和状态栏里看不到 iCloud。
 
 ### 长期 · Later
 
@@ -61,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 7 / 已完成 39） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 6 / 已完成 40） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -73,8 +69,6 @@
 
 ### 待办 · Next
 
-- [ ] 折叠改成工具栏里的三态切换按钮 `medium` `#ios-v1.0.1`
-  2026-11-28 开发者决定：折叠命令不再放「…」菜单，也不再是四项（`e68ab8a` 的全部折叠 / 显示 2 层 / 显示 3 层 / 全部展开），改为三态：**全部折叠 → 展开两级 → 全部展开**，做成一个在导航栏工具栏里、与「…」并列的切换按钮，点一下切到下一态，图标显示当前状态（三个可区分的 SF Symbols，带无障碍值）。当前状态：页面刚执行过某一态就显示那一态；用户手动折叠或展开过某行后显示中性图标，下一次点击从「全部折叠」开始。快捷键保留 ⌃1 全部折叠、⌃2 展开两级、⌃0 全部展开，去掉 ⌃3。阅读模式下照常可用（折叠不算编辑）。
 - [ ] Home「点圆点进入」提示只给真正的新用户 `low` `#ios-v1`
   2026-11-28 iPhone 真机反馈：全新安装、从 iCloud 同步来大纲后，提示一直显示在行下面，打字时也在（规则是 `LaunchMemory.zoomedOnce` 之前一直显示，OutlinePage.swift `updateHint`）。开发者决定：只在本机新建、没有同步的大纲上显示；大纲来自 iCloud 或自建服务器、本机编辑过任何内容、或点圆点进入过一次，都立即并永久隐藏。
 - [ ] iPad 浮动小键盘也显示键盘工具栏 `low` `#ios-v1.0.2` `#needs-device`
@@ -93,7 +87,7 @@
     2026-11-28 真机反馈：只有一个页面时页面占满整个屏幕、内容正常靠左，不再居中限宽；横屏双栏下打开第二页时，原页面以动画收窄成左栏、新页进右栏；后退到只剩一页时动画展开回全宽。见 [Sliding-Panes](Sliding-Panes) §1。
 
 <details>
-<summary>已完成记录（17 项）</summary>
+<summary>已完成记录（18 项）</summary>
 
 - [x] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
@@ -116,6 +110,8 @@
 - [x] iOS 1.0.2 阅读体验（目标 2027-01-29） `low` `#ios-v1.0.2`
   - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
   - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 `low` `#ios-v1.0.2`
+- [x] 折叠改成工具栏里的三态切换按钮 `medium` `#ios-v1.0.1`
+  2026-11-28 开发者决定：折叠命令不再放「…」菜单，也不再是四项（`e68ab8a` 的全部折叠 / 显示 2 层 / 显示 3 层 / 全部展开），改为三态：**全部折叠 → 展开两级 → 全部展开**，做成一个在导航栏工具栏里、与「…」并列的切换按钮，点一下切到下一态，图标显示当前状态（三个可区分的 SF Symbols，带无障碍值）。当前状态：页面刚执行过某一态就显示那一态；用户手动折叠或展开过某行后显示中性图标，下一次点击从「全部折叠」开始。快捷键保留 ⌃1 全部折叠、⌃2 展开两级、⌃0 全部展开，去掉 ⌃3。阅读模式下照常可用（折叠不算编辑）。
 - [x] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
@@ -275,7 +271,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 20 项 · 已完成 63 项
+> 由 `to` 自动同步 · 未完成 18 项 · 已完成 64 项
 <!-- to:home:end -->
 
 ## 维护约定
