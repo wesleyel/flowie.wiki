@@ -2,12 +2,10 @@
 
 ## 待办 · Next
 
-- [ ] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 @low #linux
-  Ubuntu 预览验收发现的已知问题，取消/确认功能正常，不阻塞发布（见 [Linux](Linux)）。
-- [ ] 修复 Linux AppImage 缺少 libxkbcommon-x11 动态库 @low #linux
-  AppImageHub 自动检测暴露 `libxkbcommon-x11.so.0` 缺失，无需专门发版，随下次桌面发版顺手修；文件名含 `-linux-` 的 Warning 为保持与 `release.yml`、`release-notes.sh` 及官网下载链路命名统一明确不改。
-  原因：`scripts/bundle-linux.sh` 当前未打入任何动态库；`fontconfig`、`freetype`、`wayland-client`、`X11-xcb` 均属 AppImage 官方 excludelist，但 `libxkbcommon`、`libxkbcommon-x11`（及依赖 `libxcb-xkb`）不在基础库列表中，Debian/Ubuntu 轻量 X11 环境（i3 / Openbox / XFCE 等）可能未装独立拆包的 `libxkbcommon-x11-0`。
-  做法：`scripts/linux-deps.sh` 的 `package` 模式补装 `patchelf`；`scripts/bundle-linux.sh` 构建 AppDir 时将构建机上的 `libxkbcommon.so.0*`、`libxkbcommon-x11.so.0*`、`libxcb-xkb.so.1*` 拷入 `$APPDIR/usr/lib/`，并对 `$APPDIR/usr/bin/flowie` 执行 `patchelf --set-rpath '$ORIGIN/../lib'`（不用 `linuxdeploy`，也不改 `AppRun` 设 `LD_LIBRARY_PATH`，避免污染子进程且不影响 `app/platform.rs` 通过 `APPIMAGE`/`APPDIR` 解析路径）。
+- [x] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 @low #linux
+  2026-11-28 修复（601e47a）：Linux 上用 cx.set_prompt_builder 换成 Flowie 自己的 sheet（ui/prompt.rs），文字在 400px 内换行，跟随主题；GPUI 兜底框固定 288px 且说明不换行。Mac 上强制开启渲染核对过；Linux 真机待下次验收。
+- [x] 修复 Linux AppImage 缺少 libxkbcommon-x11 动态库 @low #linux
+  2026-11-28 实现（6c8bcef）：bundle-linux.sh 用 ldd 找到构建机上的三个库拷进 usr/lib，patchelf --force-rpath 设 $ORIGIN/../lib（libxkbcommon-x11 设 $ORIGIN）；linux-deps.sh package 补 patchelf；release.yml 解包 AppImage 用 ldd 校验三个库都来自包内。待手动触发 Desktop Packages 或下次发版验证。
 
 ## 长期 · Later
 
