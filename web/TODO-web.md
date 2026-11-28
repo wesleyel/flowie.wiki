@@ -1,12 +1,54 @@
 # 浏览器端 TODO
 
-## 待办 · Next
+对齐 macOS 版的需求分析、决定与功能对照见 [Web-Client](Web-Client) §3。
 
-- [ ] 浏览器内上传图片 @medium #m4 #web
-  当前已支持显示同步过来的图片（`f000c5b`），尚未支持在浏览器端上传新图片到自建服务器。
-- [ ] 浏览器内备注编辑 @medium #m4 #web
-  补齐节点备注查看与编辑交互。
-- [ ] 浏览器内拖动排序 @low #m4 #web
-  补齐浏览器大纲拖拽重排，与桌面结构操作对齐。
+## P0 基础 · Foundation
+
+- [ ] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 @high #web #web-p0 #refactor
+  见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
+- [ ] 前端工程：引入轻量框架与打包工具，按功能拆模块 @high #web #web-p0
+  建议 Preact + Signals + Vite（开工前定稿）。保留类型化的 Worker RPC（`protocol.ts`），由 wasm 绑定生成或校验接口类型；`scripts/build-web.sh` 改走打包工具，Service Worker 缓存清单由构建生成；CI 加 `web` 类型检查与构建。
+- [ ] 本地优先：无 token 也能用，同步在设置里开关 @high #web #web-p0 #sync
+  `Outline::open` 不再要求 `remote`，运行中可开关同步、换服务器（默认当前站点）。对齐桌面 Settings → Sync：关闭 / 自建服务器、状态框（最新与时间、同步中、失败原因）、顶栏同步图标、冲突副本（恢复为 bullet / 忽略）、从服务器重来、首次同步前快照、新设备不把未改动的教程并进去。
+- [ ] i18n 与外观：复用桌面 `locales/*.json`，主题、强调色、内容宽度 @medium #web #web-p0
+  文案走同一份 `en.json` / `zh-CN.json`（缺键检查纳入 `cargo test -p flowie-app i18n` 或 web 自己的检查）；语言默认跟随浏览器。主题 system / light / dark、强调色、窄 / 中 / 全宽（⌃⌘W 循环），视觉对齐桌面 macOS 风格。
+
+## P1 编辑 · Editing
+
+- [ ] 富文本行：渲染 markup，编辑行显示源码 @high #web #web-p1
+  `**粗**`、`*斜*`、`~~删~~`、`` `码` ``、`==高亮==`、`{red}颜色{/}`、`[label](url)`、`flowie:` 链接、裸 URL、`#tag`、`@mention`、日期（点击搜同日期 bullet）、行内与块数学（KaTeX，编辑时在行下预览）。标记符只在正在编辑的行显示，用 `markup` runs 渲染。
+- [ ] 键盘编辑对齐桌面 @high #web #web-p1
+  Enter 在光标处拆分（`keys::enter`）、行首 Backspace 合并到上一行、Shift-Enter 编辑 / 离开备注（含原「备注编辑」待办）、⌘Enter 完成、⌘↑/⌘↓ 折叠展开、⌃1–4 / ⌃0 层级、⌘⇧↑/↓ 移动、⌘⇧Backspace 删除、方向键跨行保持列、⌘⌥↑/↓ 页首页尾、撤销重做后恢复光标（`Outcome` 的 caret）。
+- [ ] 块类型、`/` 命令菜单、格式快捷键与格式菜单、#/@ 补全 @high #web #web-p1
+  H1–H3、正文、待办、编号、引用、代码块、图片；⌘⌥0–8；`/`（含中文输入法的 `、`）菜单：块类型、颜色、高亮、数学、日期、链接、镜像、移动；⌘B ⌘I ⌘E ⌘M ⌘K ⌘⇧Y（`toggle_format`）；选中文字时的浮动格式菜单；`#` / `@` 补全。注意输入法组字期间不触发。
+- [ ] 选择模式、剪贴板与拖动排序 @medium #web #web-p1
+  Esc 选整条，Shift-↑/↓ 与拖过多行扩展，批量缩进、移动、完成、删除；复制粘贴多行与 Markdown / 纯文本子树互转（对齐 `outline/clipboard.rs`）；拖动重排（`drop_place` / `drop_bullet`，含多选，原「拖动排序」待办）。
+- [ ] 镜像、链接到 bullet、反链、移动到… @medium #web #web-p1
+  ⌘⌥M 镜像（两处同步编辑）；⌘⇧K 或 `[[` 链接到 bullet 或在 Home 新建页；页底反链；⌘⇧M 移动到已有 bullet 或 Home 新页。
+
+## P2 导航与页面 · Pages
+
+- [ ] 导航：前进后退、⌘P 跳转、页内搜索、已存搜索、星标、隐藏已完成 @medium #web #web-p2
+  鼠标侧键与 ⌘⌥← / ⌘⌥→ 前进后退并恢复搜索与滚动位置；⌘[ / ⌘] / ⌘⇧H；⌘P 跳转（星标、已存搜索、任意 bullet、无匹配时在 Home 新建页）；⌘F 搜索、⌘G / ⌘⇧G 跳匹配、保存搜索；⌘⇧S 星标；⌘O 隐藏已完成；页面标题行（zoom title）可编辑。
+- [ ] 日记、日历与废纸篓 @medium #web #web-p2
+  ⌘⇧D 今天、前一天 / 后一天；⌘⇧C 日历（点日打开日记页，⌥点列出该日期的 bullet）；废纸篓页面（列出、恢复、30 天后清理）。
+
+## P3 文件与设置 · Files & Settings
+
+- [ ] 导入导出与 `.flowie` 分享包 @medium #web #web-p3
+  文件选择器与拖入导入 OPML / Markdown / 文本（Workflowy 导出可用，可多选）；导出 OPML / Markdown / 纯文本（选中或整页）为下载文件；`.flowie` 包预览、Import a Copy / Update（三方合并，预览期间大纲变化时刷新对照）与导出（含附件）。⌘⇧I / ⌘⇧E。
+- [ ] 图片：上传、粘贴、拖入，本地模式存图 @medium #web #web-p3
+  含原「浏览器内上传图片」待办。`ImageDir` 在 wasm 上不能用 `std::fs`：本地模式改存 OPFS 或 SQLite blob，同步模式上传到 `/v1/blobs/` 并在 bullet 之前送出；离线时排队。
+- [ ] 设置页与教程大纲 @medium #web #web-p3
+  通用（语言）、外观（主题、强调色、宽度）、快捷键（点选重绑、`+` 加键盘或鼠标侧键绑定、录制时 Backspace 删除，浏览器拦不住的组合键给替代键）、同步（见 web:3）、关于（版本、官网、GitHub、开源声明）；没有菜单栏，用顶栏菜单列出全部命令与快捷键；首次打开导入 `tutorial/<locale>.md`，帮助里可再加一份。
+- [ ] 虚拟滚动与增量渲染 @medium #web #web-p3 #perf
+  替换现在的整页重绘：按行增量更新、只渲染可见行（对齐桌面 `heights` 的行高缓存），收到同步改动时不打断正在编辑的行，大纲上万行时滚动与输入不卡。
+- [ ] 官网链接与 GitHub stars @low #web #web-p3
+  关于页与顶栏放官网链接和 GitHub 仓库 star 数（GitHub API，缓存，离线或失败时只显示链接不显示数字）。
+
+## P4 发布 · Ship
+
+- [ ] 测试、CI、文档与静态托管 @medium #web #web-p4
+  端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
 
 ## 已完成 · Done

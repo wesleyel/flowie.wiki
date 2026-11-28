@@ -26,7 +26,7 @@
 | **M1** | 1.1 同步 | P0.4b、P0.6、P0.7（走迁移），P1 引擎与收敛测试，P2 自建服务器，P3 App 集成 | 6–7 + 2 周自用 | 桌面三端互相同步；CI 有端到端集成测试（代码与本地联调已完成） | 三方文本合并、E2EE、Docker 发布、CloudKit Web |
 | **M2** | 1.1 或 1.2 | P4 CloudKit：最低 macOS 14，Swift 包 `FlowieCloudKit`，`flowie-cloudkit`，entitlements，Dashboard 部署 schema | 3–4 | 两台 Mac / Mac + iPhone 通过 iCloud 同步（代码已完成，待开发者后台配置与真机联调） | — |
 | **M3** | iOS v1 | SwiftUI 外壳 + UIKit 高密度大纲页，UniFFI 调 `flowie-doc`，本地 SQLite + outbox，App Intent 速记，移动到…、最近删除、图片缩略图，App Store 版只走 iCloud，最低 iOS 26，Universal Purchase | 5–6 | 见 [iOS §2.4](iOS-Cross-Platform) 与 [iOS §8](iOS-Cross-Platform)（Step 1–7 代码与模拟器验收已完成，待真机签名与 TestFlight） | 公式渲染、插入图片、拖拽、MCP、分享扩展（放到 iOS 1.1） |
-| **M4** | 以后 | 浏览器：TS 界面 + wasm 核心，只接自建（见 [浏览器端](Web-Client)） | — | 主体与离线 OPFS/SW 已验证，剩余上传图片、备注编辑、拖动排序 | — |
+| **M4** | 以后 | 浏览器：TS 界面 + wasm 核心，本地优先、自建同步可选，功能对齐 macOS（见 [浏览器端](Web-Client) §3） | — | 主体与离线 OPFS/SW 已验证；2026-11-28 定下对齐范围，任务见 [TODO-web](TODO-web) | — |
 
 ## 2. 先后与交错
 
@@ -54,7 +54,7 @@ M4  浏览器
 5. **旧的 `flowie-session` 大重构取消**：改为薄的 `flowie-doc`（`Workspace` + `Op` + `Outcome`），按键语义在出现第二个使用方（iOS）时下沉。
 6. **文件夹后端不做**：iCloud Drive 后台不可读、iOS 无 Syncthing，以后可作为第三个 driver（同步 P5）。
 7. **`collapsed` 不同步**：每台设备各自记录。
-8. **浏览器用原生 TS 界面 + wasm 核心**：不用 `gpui-pre-web`；同样使用 SQLite（sqlite-wasm + OPFS），schema 只有一份。
+8. **浏览器用 TS 界面（轻量框架）+ wasm 核心**：不用 `gpui-pre-web`；同样使用 SQLite（sqlite-wasm + OPFS），schema 只有一份。
 9. **定价**：在现有 `flowie.spokey.cn` 上增加 iOS 平台做 Universal Purchase，不做订阅（iCloud 用用户配额，自建用用户机器）。
 10. **平台分级**：一级 macOS、iOS；二级 Windows；三级 Linux（预览，靠社区反馈补齐覆盖）。
 11. **iOS v1 范围与界面（2026-11-27）**：大纲页用 UIKit（默认字号一屏 20 行以上）；含移动到…、显示/隐藏已完成、最近删除、图片缩略图；四标签（今天/Home/星标 + 搜索）；最低 iOS 26；iCloud 在 Mac 与 iPhone 跑通且带 CloudKit 的 Mac 版上线后才发布。
