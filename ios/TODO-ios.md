@@ -5,7 +5,7 @@
 - [ ] Apple 开发者后台配置 App Group 与扩展 App ID @high #ios-v1 #manual
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
   2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
-  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。
+  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。
   `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
 - [ ] iOS 真机实测、TestFlight 与 App Store 上架 @high #ios-v1 #manual
   App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。

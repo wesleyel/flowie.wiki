@@ -64,7 +64,7 @@
 - [ ] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
   2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
-  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。
+  3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。
   `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
 - [ ] iOS 真机实测、TestFlight 与 App Store 上架 `high` `#ios-v1` `#manual`
   App 图标、自动签名、生产 entitlements 与 `scripts/package-ios.sh` 打包脚本已完成（`533212c`、`1af95a1`），本地已备中英文商店文案与截图草稿（`appstore/fastlane/ios/`）。
@@ -171,13 +171,10 @@
 
 ## 按节点同步
 
-待办：[TODO-sync](TODO-sync)（未完成 4 / 已完成 9） · 文档：[按节点同步：分层设计与核心规范](Per-Node-Sync)
+待办：[TODO-sync](TODO-sync)（未完成 3 / 已完成 10） · 文档：[按节点同步：分层设计与核心规范](Per-Node-Sync)
 
 ### 进行中 · Now
 
-- [ ] 在 CloudKit Dashboard 核对 schema 并部署到 Production `high` `#cloudkit` `#manual`
-  核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
-  2026-11-27 已从 Development 删掉排查 HTTP 500 时留下的测试类型 `Probe`；Development 对 Production 的差异只剩 `Record`（`envelope ENCRYPTED STRING`），核对无误，待打磨完成后由维护者部署。
 - [ ] 打包上线带 iCloud 的 Mac App Store 版 `high` `#cloudkit` `#manual`
   使用新的带 `iCloud.flowie.spokey.cn` 容器的 Mac App Store profile 打包上架，满足 iOS v1 发布门槛（见 [iOS §8](iOS-Cross-Platform)）。
 
@@ -186,16 +183,20 @@
 - [ ] iCloud 图片文件同步（新增 `Blob` CKRecord，目标 iOS 1.0.1 / 2027-01-15，Mac 与 iOS 同时发） `medium` `#cloudkit` `#p5`
   当前 iCloud 仅同步文本与元数据，另一端图片显示占位图；后续新增只增的 `Blob`（`CKAsset`）记录类型部署到 CloudKit。Production schema 只能增加不能删除，字段要一次定好；`CKAsset` 不能放进 `encryptedValues`；blob 先于节点上传由引擎 `next_saves` 保证；iOS 只需要下载端（不能插入图片）。约 4–5 天。
   2026-11-28 代码已完成（main 71de3c5、21e0704），等待手动步骤后才能勾选：① 用开发签名的 build 在 Development 环境保存一次 Blob，生成 schema；② 在 CloudKit Dashboard 把以下内容部署到 Production：记录类型 `Blob`（recordName = `flowie_sync::blob_name`，即 `<sha256>.<ext>`），字段 `file` Asset、`width` Int(64)、`height` Int(64)、`mime` String，均为普通字段、无需索引（见 docs/sync.md「CloudKit schema」）；③ Mac→iPhone 真机测试：图片先于条目上传、iPhone 上占位图换成图片且页面不跳。注意：本版之前已经同步过的图片条目不会补传文件，只有条目再次发送（编辑、重新登录、换账户、首次启用 iCloud）时才上传。Blob 删除照旧忽略，不做 GC。
+  2026-11-28 ①② 已完成：Mac 开发签名版（`8923852`）在 Development 上传图片生成 `Blob`，已部署到 Production（`file` ASSET，`width`/`height` INT64，`mime` STRING；Dashboard 自动加的 QUERYABLE/SORTABLE/SEARCHABLE 索引无害）。只剩 ③ Mac→iPhone 真机测试。
 - [ ] 同步 P5 增强项（按需排期） `low` `#p5`
   候选项：以 `sync_base` 为共同祖先的三方文本合并（diff3）、自建端到端加密（E2EE，信封已预留 `enc` 字段）、Docker 镜像与对外自建部署文档、服务端 blob GC、分享包导入状态（`imports`）同步、共享子树（独立 zone）、文件夹 driver。
 
 <details>
-<summary>已完成记录（9 项）</summary>
+<summary>已完成记录（10 项）</summary>
 
 - [x] Mac + iPhone 真机 Development 环境 CloudKit 联调 `high` `#cloudkit` `#manual`
   前提：完成 Apple 开发者后台 App Group / 扩展 App ID 配置（见 [TODO-ios](TODO-ios)）；Mac 端已支持 `scripts/package-appstore.sh --dev`（`3c8f02e`）打开发签名包对接 CloudKit Development。
   验收矩阵：首次同步、两边同时编辑、离线后合并、同一天日记只有一页、换账户重发；验证 Mac 端静默推送与每分钟轮询兜底。
   2026-11-27 用户在 Mac（`package-appstore.sh --dev`）与 iPad（Xcode 开发签名）上实测双向同步通过。
+- [x] 在 CloudKit Dashboard 核对 schema 并部署到 Production `high` `#cloudkit` `#manual`
+  核对 Development 自动生成的 schema（自定义 zone `Outline`、记录类型 `Record`、加密字段 `envelope`，完整定义见仓库 `docs/sync.md`），确认无误后部署到 Production（部署后不可删字段）。
+  2026-11-27 已从 Development 删掉排查 HTTP 500 时留下的测试类型 `Probe`；Development 对 Production 的差异只剩 `Record`（`envelope ENCRYPTED STRING`），核对无误，待打磨完成后由维护者部署。
 - [x] M1 树语义收敛模型与推导层 P0.4b（2026-11-26） `#m1`
   独立收敛模型（`708bdf6`，`crates/flowie-core/tests/sync_model.rs`）修正了三处核心设计：`position` 带 `from` 供解环、清除使用墓碑集合、`新增优先` 仅看未删除子节点 `created`。
   P0.4b（`f96b7ea`）在 `Tree` 推导层（`index.moved`、`index.revived`）完成解环、复活与缺父节点等待，一律不写回；随后合并评审修复（`a0652ef`）。
@@ -249,7 +250,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 28 项 · 已完成 50 项
+> 由 `to` 自动同步 · 未完成 27 项 · 已完成 51 项
 <!-- to:home:end -->
 
 ## 维护约定
