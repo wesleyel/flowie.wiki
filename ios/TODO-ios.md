@@ -15,7 +15,7 @@
 
 ## 待办 · Next
 
-- [ ] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） @high #ios-v1
+- [x] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） @high #ios-v1
   2026-11-27 iPad 浮动键盘实测加三方讨论定下。
   - [x] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 @high #ios-v1
   - [x] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 @high #ios-v1
@@ -24,11 +24,11 @@
   - [x] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 @medium #ios-v1
   - [x] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） @high #ios-v1 #cloudkit
   - [x] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 @medium #ios-v1
-- [ ] iOS 1.0.1 体验补强（目标 2027-01-15） @medium #ios-v1.0.1
+- [x] iOS 1.0.1 体验补强（目标 2027-01-15） @medium #ios-v1.0.1
   - [x] 「…」菜单加全部折叠 / 展开到第 1 层 / 第 2 层 / 全部展开：FFI 暴露 core 已有的 `Tree::expand_to_level`（tree/ops.rs:354）；回到顶部靠点状态栏和 ⌘↑，不加按钮；不做空白处长按菜单（难发现，会和行菜单抢手势） @medium #ios-v1.0.1
   - [x] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 @low #ios-v1.0.1
   - [x] 指针悬停：圆点 `UIPointerInteraction`，右键直接出行菜单 @low #ios-v1.0.1
-- [ ] iOS 1.0.2 阅读体验（目标 2027-01-29） @low #ios-v1.0.2
+- [x] iOS 1.0.2 阅读体验（目标 2027-01-29） @low #ios-v1.0.2
   - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 @low #ios-v1.0.2
   - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 @low #ios-v1.0.2
 - [ ] iOS v1 体验细节收尾与真机专项排查 @medium #ios-v1

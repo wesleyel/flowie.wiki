@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 11 / 已完成 31） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 8 / 已完成 34） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -69,22 +69,6 @@
 
 ### 待办 · Next
 
-- [ ] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） `high` `#ios-v1`
-  2026-11-27 iPad 浮动键盘实测加三方讨论定下。
-  - [x] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 `high` `#ios-v1`
-  - [x] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 `high` `#ios-v1`
-  - [x] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 `high` `#ios-v1`
-  - [x] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` `high` `#ios-v1`
-  - [x] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 `medium` `#ios-v1`
-  - [x] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） `high` `#ios-v1` `#cloudkit`
-  - [x] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 `medium` `#ios-v1`
-- [ ] iOS 1.0.1 体验补强（目标 2027-01-15） `medium` `#ios-v1.0.1`
-  - [x] 「…」菜单加全部折叠 / 展开到第 1 层 / 第 2 层 / 全部展开：FFI 暴露 core 已有的 `Tree::expand_to_level`（tree/ops.rs:354）；回到顶部靠点状态栏和 ⌘↑，不加按钮；不做空白处长按菜单（难发现，会和行菜单抢手势） `medium` `#ios-v1.0.1`
-  - [x] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 `low` `#ios-v1.0.1`
-  - [x] 指针悬停：圆点 `UIPointerInteraction`，右键直接出行菜单 `low` `#ios-v1.0.1`
-- [ ] iOS 1.0.2 阅读体验（目标 2027-01-29） `low` `#ios-v1.0.2`
-  - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
-  - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 `low` `#ios-v1.0.2`
 - [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
@@ -107,13 +91,29 @@
     2026-11-28：按窗口保存与恢复已完成（LaunchMemory 按 @SceneStorage 窗口 id 存 PageHistory，含滚动位置、光标、是否单栏；新窗口取最后离开的那个；截图脚本的 -launch.tab/-launch.path 参数仍优先）。模拟器上用临时 UI 测试验证过：横屏双栏、竖屏单栏、iPhone 标签页、横滑前进后退与回弹、⌥⌘←/→、⌘[、⌃⌘←/→、⌘\、杀进程后一小时内恢复历史与滚动。仍需真机人工确认：横滑手感（跟手、半栏提交、橡皮筋、触感）、选区/拼音组字时不抢手势、触控板两指横滑、VoiceOver 三指横扫、Stage Manager 拖窗口在宽/窄、横/竖之间切换时历史不丢、浮动键盘与硬件键盘下焦点切换。另：屏外的相邻页只在移动时才建出来（静止时移除，避免 VoiceOver 读到屏外导航栏），首次拖动可能有一帧卡顿，需真机看。日记的前一天/后一天按钮与后退/前进按钮图标相近，需人看要不要换。
 
 <details>
-<summary>已完成记录（13 项）</summary>
+<summary>已完成记录（16 项）</summary>
 
 - [x] Apple 开发者后台配置 App Group 与扩展 App ID `high` `#ios-v1` `#manual`
   1. 注册 App Group `group.flowie.spokey.cn` 并加到 App ID `flowie.spokey.cn`。
   2. 为控制中心 WidgetKit 扩展注册 App ID `flowie.spokey.cn.JournalControl`。
   3. 为分享扩展注册 App ID `flowie.spokey.cn.Share`，并把 App Group `group.flowie.spokey.cn` 加到它上面（`8923852`；扩展靠它写 inbox）。2026-11-28 已注册并加上 App Group。
   `Project.swift` 已配置自动签名（`533212c`），Mac 开发包已支持 `scripts/package-appstore.sh --dev` 自动复用 Xcode profile（`3c8f02e`），后台注册完成后即可真机联调。
+- [x] iPad 实测问题与键盘正确性修复（送审前必修，约 4 天） `high` `#ios-v1`
+  2026-11-27 iPad 浮动键盘实测加三方讨论定下。
+  - [x] 点空白新建行后页面跳到顶：`keyboardMoved`（OutlinePage.swift:235）把浮动键盘也算成遮挡，`contentInset.bottom` 接近整屏；改为键盘贴着窗口底边才算遮挡，坐标改用 `screen.coordinateSpace`（Stage Manager 下才不会错）；`place()` 在行已完全可见时不滚动 `high` `#ios-v1`
+  - [x] iPad 键盘工具栏：浮动键盘时 `inputAccessoryView` 被系统钉在屏幕底部；iPad 改用 `inputAssistantItem` 左右按钮组，浮动键盘时命令走菜单和快捷键，iPhone 不变 `high` `#ios-v1`
+  - [x] 补 `UIKeyCommand`（Tab / ⇧Tab / ⌘Enter / ⌘[ ⌘] 等，带 `discoverabilityTitle`）并过滤 `\t`：`shouldChangeTextIn`（:712）只拦 `\n`，硬件键盘 Tab 会把 `\t` 写进正文并同步出去 `high` `#ios-v1`
+  - [x] 接管 `undoManager`：现在 ⌘Z、摇一摇、三指左滑撤销走的是 UITextView 自己的文本撤销，和 Rust 撤销栈脱节；改为代理到 `page.undo()` / `redo()` `high` `#ios-v1`
+  - [x] 每行 textView 设 `scrollsToTop = false`，恢复点状态栏回到顶部 `medium` `#ios-v1`
+  - [x] 核实 v1 收到不认识的 CloudKit 记录类型（以后的 `Blob`）时，修改和**删除**都会被忽略，而不是被当成删节点（CloudSync.swift:196、CloudRecordCodec.swift:52） `high` `#ios-v1` `#cloudkit`
+  - [x] 图片占位文案写明「图片尚未通过 iCloud 同步」，商店描述同步调整 `medium` `#ios-v1`
+- [x] iOS 1.0.1 体验补强（目标 2027-01-15） `medium` `#ios-v1.0.1`
+  - [x] 「…」菜单加全部折叠 / 展开到第 1 层 / 第 2 层 / 全部展开：FFI 暴露 core 已有的 `Tree::expand_to_level`（tree/ops.rs:354）；回到顶部靠点状态栏和 ⌘↑，不加按钮；不做空白处长按菜单（难发现，会和行菜单抢手势） `medium` `#ios-v1.0.1`
+  - [x] 圆点长按菜单加预览（`previewProvider` 显示子项），点预览即进入 `low` `#ios-v1.0.1`
+  - [x] 指针悬停：圆点 `UIPointerInteraction`，右键直接出行菜单 `low` `#ios-v1.0.1`
+- [x] iOS 1.0.2 阅读体验（目标 2027-01-29） `low` `#ios-v1.0.2`
+  - [x] iPad regular 宽度使用更紧凑的默认行距：不加紧凑/常规开关，§2.2 仍有效 `low` `#ios-v1.0.2`
+  - [x] 只读模式：先确认修好点空白跳动后还需不需要；要做的话，单拦 `onTextTap` 不够，`place()`、Tab、无障碍都还能让行获得焦点 `low` `#ios-v1.0.2`
 - [x] iPad 1.2：两栏间拖动圆点移动节点、在新窗口打开（`UIScene`） `low` `#ios-1.2`
   已完成（10a0fb5 拖动移动、eb3cf46 新窗口）：圆点拖动走 flowie_doc::drop（与桌面共用），整棵子树一次撤销，拒绝放进自己的后代；长按菜单改用 collection view 的菜单以便菜单与拖动衔接；可接收其他 app 拖来的文本/链接（每条一步撤销）。模拟器 UI 测试验证了跨栏拖动、位置与层级、撤销和新窗口。真机拖动手感、拖到屏幕边缘开窗、台前调度多窗口需真机确认。
 - [x] iOS 1.1 增强功能 `low` `#ios-1.1`
@@ -251,7 +251,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 25 项 · 已完成 53 项
+> 由 `to` 自动同步 · 未完成 22 项 · 已完成 56 项
 <!-- to:home:end -->
 
 ## 维护约定
