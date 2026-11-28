@@ -57,7 +57,7 @@
 
 ## iOS 原生版与跨平台
 
-待办：[TODO-ios](TODO-ios)（未完成 10 / 已完成 35） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
+待办：[TODO-ios](TODO-ios)（未完成 9 / 已完成 36） · 文档：[iPad 双栏滑动页面](Sliding-Panes) · [iOS 原生版与跨平台解耦](iOS-Cross-Platform)
 
 ### 进行中 · Now
 
@@ -75,14 +75,14 @@
   2026-11-28 开发者决定：折叠命令不再放「…」菜单，也不再是四项（`e68ab8a` 的全部折叠 / 显示 2 层 / 显示 3 层 / 全部展开），改为三态：**全部折叠 → 展开两级 → 全部展开**，做成一个在导航栏工具栏里、与「…」并列的切换按钮，点一下切到下一态，图标显示当前状态（三个可区分的 SF Symbols，带无障碍值）。当前状态：页面刚执行过某一态就显示那一态；用户手动折叠或展开过某行后显示中性图标，下一次点击从「全部折叠」开始。快捷键保留 ⌃1 全部折叠、⌃2 展开两级、⌃0 全部展开，去掉 ⌃3。阅读模式下照常可用（折叠不算编辑）。
 - [ ] iPad 浮动小键盘也显示键盘工具栏 `low` `#ios-v1.0.2` `#needs-device`
   2026-11-28 真机反馈：浮动键盘下缩进、移动、完成、格式等按钮全都没有。开发者决定：**先记录、低优先级，不随 v1**；做完必须在 iPad 真机上测试（浮动键盘拖动、贴边、切回全尺寸键盘、接硬件键盘、Stage Manager 窗口）后才能勾选。方案：用 `keyboardLayoutGuide.followsUndockedKeyboard = true` 把一条紧凑工具栏（约 8 格、和 iPhone 栏同一套按钮）贴在浮动键盘上沿，随键盘拖动；全尺寸键盘和硬件键盘仍用系统快捷栏（`inputAssistantItem`），不重复显示。注意：工具栏会多遮挡约 44pt 正文，`keyboardMoved` 的遮挡计算要把它算进去（浮动时页面仍不推高）。
-- [ ] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
+- [x] iOS v1 体验细节收尾与真机专项排查 `medium` `#ios-v1`
   汇总 Step 1–6 模拟器验收留下的已知限制与待补项，按优先级逐项确认是否随 v1 或 v1.0.x 补齐：
   - [x] 删除后底部撤销 toast（行内左滑完成、右滑删除已废弃，2026-11-27） `low` `#ios-v1.0.1`
   - [x] 硬件键盘模式下工具栏压在 Home 指示条上的布局修复 `medium` `#ios-v1`
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
-    2026-11-28 iPad 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件仍待实测。
+    2026-11-28 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件实测都没问题。
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
-    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。剩组字时按回车不拆行、长按返回路径列表、iPhone 实测。
+    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。2026-11-28 iPad 真机：拼音组字时按回车只上屏、不拆行；长按返回列出完整路径正常。只剩 iPhone 实测。
   - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
   - [x] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
     2026-11-28 实测（iPhone 17 模拟器，2000 个顶层 × 9 个子项 = 20 000 行，Home；Release，ms）：
@@ -201,6 +201,7 @@
   当前 iCloud 仅同步文本与元数据，另一端图片显示占位图；后续新增只增的 `Blob`（`CKAsset`）记录类型部署到 CloudKit。Production schema 只能增加不能删除，字段要一次定好；`CKAsset` 不能放进 `encryptedValues`；blob 先于节点上传由引擎 `next_saves` 保证；iOS 只需要下载端（不能插入图片）。约 4–5 天。
   2026-11-28 代码已完成（main 71de3c5、21e0704），等待手动步骤后才能勾选：① 用开发签名的 build 在 Development 环境保存一次 Blob，生成 schema；② 在 CloudKit Dashboard 把以下内容部署到 Production：记录类型 `Blob`（recordName = `flowie_sync::blob_name`，即 `<sha256>.<ext>`），字段 `file` Asset、`width` Int(64)、`height` Int(64)、`mime` String，均为普通字段、无需索引（见 docs/sync.md「CloudKit schema」）；③ Mac→iPhone 真机测试：图片先于条目上传、iPhone 上占位图换成图片且页面不跳。注意：本版之前已经同步过的图片条目不会补传文件，只有条目再次发送（编辑、重新登录、换账户、首次启用 iCloud）时才上传。Blob 删除照旧忽略，不做 GC。
   2026-11-28 ①② 已完成：Mac 开发签名版（`8923852`）在 Development 上传图片生成 `Blob`，已部署到 Production（`file` ASSET，`width`/`height` INT64，`mime` STRING；Dashboard 自动加的 QUERYABLE/SORTABLE/SEARCHABLE 索引无害）。只剩 ③ Mac→iPhone 真机测试。
+  2026-11-28 iPhone Air 全新安装首次同步：Mac 上加的图片（「带」）正常下载并显示 ✅。iPad（加图前已在同步、增量收到该条）却没有存下文件，排查中。
 - [ ] 同步 P5 增强项（按需排期） `low` `#p5`
   候选项：以 `sync_base` 为共同祖先的三方文本合并（diff3）、自建端到端加密（E2EE，信封已预留 `enc` 字段）、Docker 镜像与对外自建部署文档、服务端 blob GC、分享包导入状态（`imports`）同步、共享子树（独立 zone）、文件夹 driver。
 
@@ -267,7 +268,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 22 项 · 已完成 59 项
+> 由 `to` 自动同步 · 未完成 21 项 · 已完成 60 项
 <!-- to:home:end -->
 
 ## 维护约定
