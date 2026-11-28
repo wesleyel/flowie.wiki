@@ -41,6 +41,7 @@
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 @medium #ios-v1
     2026-11-28 iPad 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件仍待实测。
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 @medium #ios-v1
+    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字与候选显示正常（截图）。剩组字时按回车不拆行、长按返回路径列表、iPhone 实测。
   - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor @low #ios-v1
   - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 @low #ios-v1
   - [ ] iPad 侧栏与硬件键盘专项实测 @low #ios-v1

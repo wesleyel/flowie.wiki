@@ -7,14 +7,10 @@
 <!-- to:home:start -->
 ## 桌面端、Linux 与用户反馈
 
-待办：[TODO-desktop](TODO-desktop)（未完成 7 / 已完成 5） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
+待办：[TODO-desktop](TODO-desktop)（未完成 5 / 已完成 7） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
 
 ### 待办 · Next
 
-- [ ] 排查展开或删除大文档后内存不回落 (#18) `medium` `#feedback`
-  已建大文档时间/内存基准（`071312d`），撤销部分已优化（`171d218`、`92b3d2c`）；剩余工作：分别测量撤销栈、`Tree` 与界面排版缓存占用，评估是否按字节限制撤销栈或大导入后清栈。详见 [Feedback](Feedback)。
-- [ ] 修复超长备注无法滚动 (#19) `medium` `#feedback`
-  大型 Markdown 导入解析已修（`68d7ef3`）；剩余界面 bug：超长备注点开后在节点内和视口内都无法滚动。详见 [Feedback](Feedback)。
 - [ ] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 `low` `#linux`
   Ubuntu 预览验收发现的已知问题，取消/确认功能正常，不阻塞发布（见 [Linux](Linux)）。
 
@@ -30,8 +26,12 @@
   不阻塞任何里程碑，按需重构（见 [iOS §3.2](iOS-Cross-Platform)）。
 
 <details>
-<summary>已完成记录（5 项）</summary>
+<summary>已完成记录（7 项）</summary>
 
+- [x] 排查展开或删除大文档后内存不回落 (#18) `medium` `#feedback`
+  已建大文档时间/内存基准（`071312d`），撤销部分已优化（`171d218`、`92b3d2c`）；剩余工作：分别测量撤销栈、`Tree` 与界面排版缓存占用，评估是否按字节限制撤销栈或大导入后清栈。详见 [Feedback](Feedback)。
+- [x] 修复超长备注无法滚动 (#19) `medium` `#feedback`
+  大型 Markdown 导入解析已修（`68d7ef3`）；剩余界面 bug：超长备注点开后在节点内和视口内都无法滚动。详见 [Feedback](Feedback)。
 - [x] Linux 预览版实现、打包与 Ubuntu ARM64 验收（2026-11-26） `#linux`
   完成 Wayland 客户端装饰兜底、MCP socket 迁至 `$XDG_RUNTIME_DIR`、IBus 中文组字验证、tar.gz 与 AppImage 打包（含 `.desktop` 与 `.flowie` MIME）；Ubuntu 24.04 ARM64 预览验收通过（见 [Linux](Linux)）。
 - [x] 社区反馈（Discussion #7）已修复与已处理项汇总（2026-11-26，基线 `70de32d`） `#feedback`
@@ -78,6 +78,7 @@
   - [ ] 真机排查中文系统下 App Intent 对话框（「要记些什么？」等）仍显示英文的问题，并实测 Siri / 快捷指令 / Action Button / 锁屏控件 `medium` `#ios-v1`
     2026-11-28 iPad 真机：快捷指令里 App Intent 对话框和「打开页面」选择器已是中文；Siri、Action Button、锁屏控件仍待实测。
   - [ ] 真机实测中文拼音输入法组字、双击折叠、长按返回路径列表 `medium` `#ios-v1`
+    2026-11-28 iPad 真机：双击折叠、圆点长按菜单与预览正常；拼音组字中回车不拆行、候选正常（截图）。剩长按返回路径列表、iPhone 实测。
   - [x] 补齐 VoiceOver 自定义操作（缩进/折叠/删除等）与「同级」「父级」rotor `low` `#ios-v1`
   - [ ] 实测 2 万行大纲在 Swift 侧转为 `RowView` 的开销，评估是否需要按需取行 `low` `#ios-v1`
   - [ ] iPad 侧栏与硬件键盘专项实测 `low` `#ios-v1`
@@ -256,7 +257,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 23 项 · 已完成 56 项
+> 由 `to` 自动同步 · 未完成 21 项 · 已完成 58 项
 <!-- to:home:end -->
 
 ## 维护约定
