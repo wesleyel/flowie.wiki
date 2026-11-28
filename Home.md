@@ -7,12 +7,16 @@
 <!-- to:home:start -->
 ## 桌面端、Linux 与用户反馈
 
-待办：[TODO-desktop](TODO-desktop)（未完成 5 / 已完成 7） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
+待办：[TODO-desktop](TODO-desktop)（未完成 6 / 已完成 7） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
 
 ### 待办 · Next
 
 - [ ] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 `low` `#linux`
   Ubuntu 预览验收发现的已知问题，取消/确认功能正常，不阻塞发布（见 [Linux](Linux)）。
+- [ ] Windows / Linux 不编译、不展示 iCloud 同步 `low` `#desktop`
+  2026-11-28 开发者要求：iCloud 同步只属于 macOS，Windows / Linux 构建里既不编译也不展示。
+  现状（main db22111）：设置 → 同步的「iCloud」选项已用 `cfg!(target_os = "macos")` 隐藏（settings/sync.rs:65），但 `flowie-cloudkit` 仍是 flowie-app 的无条件依赖，在别的系统上编译成空壳（`entitled()` 返回 false，bridge 全是空函数）；outline/sync.rs 的 `SyncConfig::icloud`、`icloud_unavailable`、`access_text`、iCloud 状态与 `CloudDriver` 分支在所有平台都编译。
+  要做：flowie-app/Cargo.toml 把 `flowie-cloudkit` 移到 `[target.'cfg(target_os = "macos")'.dependencies]`；iCloud 相关代码与状态文案用 `#[cfg(target_os = "macos")]` 隔开；设置文件里的 `icloud` 字段在非 macOS 上照常读写、保留原值（不丢字段），读到 `icloud = true` 时按同步关闭处理，不显示 iCloud 状态。i18n 文案保持两端一致，不按平台删 key。验收：Windows / Linux 的 `cargo tree -p flowie-app` 里没有 flowie-cloudkit，`cargo clippy --workspace --all-targets` 在三端都通过，设置和状态栏里看不到 iCloud。
 
 ### 长期 · Later
 
@@ -271,7 +275,7 @@
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 19 项 · 已完成 63 项
+> 由 `to` 自动同步 · 未完成 20 项 · 已完成 63 项
 <!-- to:home:end -->
 
 ## 维护约定
