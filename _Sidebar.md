@@ -26,6 +26,7 @@
 - [浏览器端（M4）](Web-Client)
 
 **归档**
+- [Archive](Archive)
 - [页面标题滚动收起（类 Apple 大标题）](Large-Title-Collapse)
 - [Agent MCP 批量操作](MCP-Batch)
 - [Windows / Linux 系统托盘与关闭窗口行为](System-Tray)
