@@ -45,12 +45,14 @@
 - [x] 图片：上传、粘贴、拖入，本地模式存图 @medium #web #web-p3
   含原「浏览器内上传图片」待办。`ImageDir` 在 wasm 上不能用 `std::fs`：本地模式改存 OPFS 或 SQLite blob，同步模式上传到 `/v1/blobs/` 并在 bullet 之前送出；离线时排队。
   2026-11-29 完成：图片文件存在 worker 的 OPFS `images/` 目录（按内容命名，同步访问句柄写入；无 OPFS 时放内存），Rust 只记 `blobs` 元数据（`stage_image` → `insert_images`，一次撤销，与桌面同样的插入位置：空 bullet 直接变图片，否则插在其后，否则页尾）。粘贴、拖到 bullet 上（插在其后）或拖到列表空白处（页尾）、斜杠菜单 Image 选择文件。同步：`next_saves` 的 body 先经 `save_images` 列出图片，HEAD 不在服务器就 PUT，再发 modify，失败则整批随退避重试（离线排队）；显示时本地没有就从服务器取，校验名字后存入 OPFS。分享包导出带图（`Package::export_with` 读调用方给的文件），导入前先把包里的图存好。未做：图片垃圾回收、点击放大预览、调整大小。`flowie-wasm` 新增 `images_are_staged_inserted_synced_and_packaged` 测试。
-- [ ] 设置页与教程大纲 @medium #web #web-p3
+- [x] 设置页与教程大纲 @medium #web #web-p3
   通用（语言）、外观（主题、强调色、宽度）、快捷键（点选重绑、`+` 加键盘或鼠标侧键绑定、录制时 Backspace 删除，浏览器拦不住的组合键给替代键）、同步（见 web:3）、关于（版本、官网、GitHub、开源声明）；没有菜单栏，用顶栏菜单列出全部命令与快捷键；首次打开导入 `tutorial/<locale>.md`，帮助里可再加一份。
+  2026-11-29 完成：`web/src/app/keymap.ts` 一张表（id、分组、标签、默认键与桌面一致，记法相同，`flowie.keys` 存覆盖），页面命令（`app/commands.ts`）、行内按键（RowText / FormatBar）、顶栏 ☰ 命令菜单、设置 → 快捷键、教程 `{{key:…}}` 都从这里取。快捷键页：搜索、点选重录、`+` 加键、鼠标侧键、录制时 Esc 取消 / Backspace 删除、冲突标红、单条与全部恢复默认；浏览器占用的组合（⌘N/T/W/Q、⌘⌥←/→、Ctrl+Tab、⌘⇧⌫ 等）拒录并提示，桌面默认被占用的给了替代键（前进后退 ⌃⌘←/→，废纸篓 ⌘⇧⌥T）。顺带补上 ⌘↵ 完成、⌘↑/↓ 折叠展开、⌘⇧↑/↓ 移动（原为 ⌘⌥↑/↓，改为对齐桌面）、⌘⇧⌫ 删除、⌘[ / ⌘] 、⌘⇧H、⌘F、⌘⇧S、⌘O、⌘⌥↑/↓、⌘⌥I 插图等。关于页：版本与提交（构建注入）、官网、GitHub（含 star）、开源声明（`scripts/build-web.sh` 用 cargo-about 生成 Rust 部分，`web/scripts/notices.mjs` 追加 npm 包）。教程：逻辑从 `flowie-app` 移到 `flowie_doc::tutorial`（桌面同用），web 首次打开空大纲时加到首页顶部（不进撤销），命令菜单「帮助 → Flowie 教程」加到末尾；首次同步若服务器已有数据，未改动的教程不上传（`discard_tutorial`）。`npm run check` 新增 `check-keys.mjs`（教程用到的键都在 keymap 里）。未做：教程里提到的菜单栏、MCP 等桌面专有内容仍按原文显示；未在 web 实现的命令（镜像、链接到、块类型切换等）只提供提示文字，不在列表里。
 - [ ] 虚拟滚动与增量渲染 @medium #web #web-p3 #perf
   替换现在的整页重绘：按行增量更新、只渲染可见行（对齐桌面 `heights` 的行高缓存），收到同步改动时不打断正在编辑的行，大纲上万行时滚动与输入不卡。
-- [ ] 官网链接与 GitHub stars @low #web #web-p3
+- [x] 官网链接与 GitHub stars @low #web #web-p3
   关于页与顶栏放官网链接和 GitHub 仓库 star 数（GitHub API，缓存，离线或失败时只显示链接不显示数字）。
+  2026-11-29 完成（随 web:14）：`web/src/core/github.ts` 每 6 小时最多请求一次 GitHub API，结果存 localStorage，离线显示上次的数字，从未取到时只显示链接；顶栏与关于页都有。
 
 ## P4 发布 · Ship
 
