@@ -122,12 +122,7 @@
 
 ## 浏览器端
 
-待办：[TODO-web](TODO-web)（未完成 2 / 已完成 15） · 文档：[浏览器端（M4）](Web-Client)
-
-### P3 文件与设置 · Files & Settings
-
-- [ ] 虚拟滚动与增量渲染 `medium` `#web` `#web-p3` `#perf`
-  替换现在的整页重绘：按行增量更新、只渲染可见行（对齐桌面 `heights` 的行高缓存），收到同步改动时不打断正在编辑的行，大纲上万行时滚动与输入不卡。
+待办：[TODO-web](TODO-web)（未完成 1 / 已完成 16） · 文档：[浏览器端（M4）](Web-Client)
 
 ### P4 发布 · Ship
 
@@ -135,7 +130,7 @@
   端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
 
 <details>
-<summary>已完成记录（15 项）</summary>
+<summary>已完成记录（16 项）</summary>
 
 - [x] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 `high` `#web` `#web-p0` `#refactor`
   见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
@@ -172,13 +167,16 @@
 - [x] 设置页与教程大纲 `medium` `#web` `#web-p3`
   通用（语言）、外观（主题、强调色、宽度）、快捷键（点选重绑、`+` 加键盘或鼠标侧键绑定、录制时 Backspace 删除，浏览器拦不住的组合键给替代键）、同步（见 web:3）、关于（版本、官网、GitHub、开源声明）；没有菜单栏，用顶栏菜单列出全部命令与快捷键；首次打开导入 `tutorial/<locale>.md`，帮助里可再加一份。
   2026-11-29 完成：`web/src/app/keymap.ts` 一张表（id、分组、标签、默认键与桌面一致，记法相同，`flowie.keys` 存覆盖），页面命令（`app/commands.ts`）、行内按键（RowText / FormatBar）、顶栏 ☰ 命令菜单、设置 → 快捷键、教程 `{{key:…}}` 都从这里取。快捷键页：搜索、点选重录、`+` 加键、鼠标侧键、录制时 Esc 取消 / Backspace 删除、冲突标红、单条与全部恢复默认；浏览器占用的组合（⌘N/T/W/Q、⌘⌥←/→、Ctrl+Tab、⌘⇧⌫ 等）拒录并提示，桌面默认被占用的给了替代键（前进后退 ⌃⌘←/→，废纸篓 ⌘⇧⌥T）。顺带补上 ⌘↵ 完成、⌘↑/↓ 折叠展开、⌘⇧↑/↓ 移动（原为 ⌘⌥↑/↓，改为对齐桌面）、⌘⇧⌫ 删除、⌘[ / ⌘] 、⌘⇧H、⌘F、⌘⇧S、⌘O、⌘⌥↑/↓、⌘⌥I 插图等。关于页：版本与提交（构建注入）、官网、GitHub（含 star）、开源声明（`scripts/build-web.sh` 用 cargo-about 生成 Rust 部分，`web/scripts/notices.mjs` 追加 npm 包）。教程：逻辑从 `flowie-app` 移到 `flowie_doc::tutorial`（桌面同用），web 首次打开空大纲时加到首页顶部（不进撤销），命令菜单「帮助 → Flowie 教程」加到末尾；首次同步若服务器已有数据，未改动的教程不上传（`discard_tutorial`）。`npm run check` 新增 `check-keys.mjs`（教程用到的键都在 keymap 里）。未做：教程里提到的菜单栏、MCP 等桌面专有内容仍按原文显示；未在 web 实现的命令（镜像、链接到、块类型切换等）只提供提示文字，不在列表里。
+- [x] 虚拟滚动与增量渲染 `medium` `#web` `#web-p3` `#perf`
+  替换现在的整页重绘：按行增量更新、只渲染可见行（对齐桌面 `heights` 的行高缓存），收到同步改动时不打断正在编辑的行，大纲上万行时滚动与输入不卡。
+  2026-11-29 完成：超过 300 行的页面只画窗口上下 800px 内的行，其余用占位撑高；行高按 bullet（图片行另加图片名）测量后缓存，未画过的按 30px / 图片尺寸估算，二分查找可见范围；正在输入的行始终保留（不在范围内时放在占位旁的屏外位置）；`pendingFocus` 指向未画的行时先滚过去再聚焦。行组件已按字段 memo，刷新只重画变了的行。同步改动不再在输入时整体跳过（原来会一直不显示到下次操作），改为照常刷新，编辑中的行由 worker 暂存来自服务器的改动、RowText 不覆盖其文字。拖放的下方行深度改从 `rows` 取（长页面里 DOM 兄弟可能未画）。观察：`import_text` 随行数超线性增长（debug wasm 2k 行 1.3s、10k 行 31s；release 10k 行 1.7s），大文件导入可能需要单独排查；每次刷新仍是整页 JSON（release 1 万行约几十毫秒），按 `changed_ids` 局部取行留待需要时再做。
 - [x] 官网链接与 GitHub stars `low` `#web` `#web-p3`
   关于页与顶栏放官网链接和 GitHub 仓库 star 数（GitHub API，缓存，离线或失败时只显示链接不显示数字）。
   2026-11-29 完成（随 web:14）：`web/src/core/github.ts` 每 6 小时最多请求一次 GitHub API，结果存 localStorage，离线显示上次的数字，从未取到时只显示链接；顶栏与关于页都有。
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 14 项 · 已完成 31 项 · [Archive](Archive)
+> 由 `to` 自动同步 · 未完成 13 项 · 已完成 32 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定
