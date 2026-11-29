@@ -122,15 +122,12 @@
 
 ## 浏览器端
 
-待办：[TODO-web](TODO-web)（未完成 1 / 已完成 16） · 文档：[浏览器端（M4）](Web-Client)
+待办：[TODO-web](TODO-web)（未完成 0 / 已完成 17） · 文档：[浏览器端（M4）](Web-Client)
 
-### P4 发布 · Ship
-
-- [ ] 测试、CI、文档与静态托管 `medium` `#web` `#web-p4`
-  端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
+_当前无未完成事项。_
 
 <details>
-<summary>已完成记录（16 项）</summary>
+<summary>已完成记录（17 项）</summary>
 
 - [x] 共享接口：`flowie-ffi` 的 `Outline` 门面下沉到 `flowie-doc`，ffi 与 wasm 只做绑定 `high` `#web` `#web-p0` `#refactor`
   见 [Web-Client](Web-Client) §3.1 第 3 条。平台无关部分（`page_packed`、`enter`、`backspace_at_start`、`toggle_format`、`markup`、`move_*`、`drop_*`、`backlinks`、`quick_find`、`link`、`trashed`/`restore`、`journal_*`、`saved_searches`、`expand_to_level`、`hide_completed`、同步泵）移到 `flowie_doc::api`，UTF-16 偏移不变；`flowie-ffi` 的单测随之迁移，`scripts/ffi-swift-smoke.sh` 与 `scripts/wasm-check.sh` 都要过。
@@ -173,10 +170,18 @@
 - [x] 官网链接与 GitHub stars `low` `#web` `#web-p3`
   关于页与顶栏放官网链接和 GitHub 仓库 star 数（GitHub API，缓存，离线或失败时只显示链接不显示数字）。
   2026-11-29 完成（随 web:14）：`web/src/core/github.ts` 每 6 小时最多请求一次 GitHub API，结果存 localStorage，离线显示上次的数字，从未取到时只显示链接；顶栏与关于页都有。
+- [x] 测试、CI、文档与静态托管 `medium` `#web` `#web-p4`
+  端到端测试（键盘编辑、输入法组字、同步、离线重开）；扩充 `scripts/wasm-check.sh`；CI 构建 web；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md` 的浏览器部分；确定静态托管地址（需 HTTPS，OPFS 要安全上下文）与 Service Worker 更新提示；核对浏览器兼容（Safari、Firefox、Chromium 的 OPFS sahpool）。
+  2026-11-29 完成（f9e9823）：
+  - **端到端与单测**：新增 Playwright 套件（`web/playwright.config.ts`、`web/e2e/`）：覆盖新大纲教程星标、键盘编辑（Enter / Tab / Shift-Tab / `/` 块类型 / 完成 / 撤销，含 `caret.ts` 焦点切换期间的按键暂存重放）、输入法组字（CDP IME）、快捷键重绑（`useLayoutEffect` 修复录制竞态）、OPFS 重载与 Service Worker 离线重开、以及 `/flowie/app/` 子路径纯静态站点与 `flowie-server` 之间的跨源实时同步与未改动教程自动丢弃。`crates/flowie-wasm/tests/node.rs` 扩充 `set_kind` 与冲突副本（`lost` / `restore_lost`）共 13 项测试。
+  - **静态托管与跨源同步**：`pages.yml` 构建 `web/dist` 并发布至 `https://wesleyel.github.io/flowie/app/`（官网导航、平台卡片、下载页、页脚及中英文 README 顶部均加醒目入口）；产物用相对路径（`base: "./"`、`sw.js` 修正 `.wasm` MIME、后台安装新版本后底部弹 `UpdateToast` 提示手动重载），可部署于任意 HTTPS 静态站点根或子路径，也可继续由 `flowie-server serve --web web/dist` 托管（开启同步时若同源 `/v1/health` 可用则自动填入当前站点）。`flowie-server` 的 `/v1/*` 新增 CORS 头与 `OPTIONS` 预检响应（`Authorization: Bearer` 鉴权无 Cookie），支持任意静态源跨源同步。
+  - **收尾巡检修复**：启动时申请 `navigator.storage.persist()` 并在「设置 → 通用」显示持久化状态与 Safari 7 天导出提醒（web:3 补齐）；修复 `startOver` 未清空重建 `flowie.sqlite` 及首次同步前未拍 `before-sync` 快照（先 `opfs_reserve` 扩容槽位）；补齐 `flowie_doc::api::Outline::set_kind`、wasm 绑定与 `/`（含中文 `、`）块类型切换及样式；顶栏补官网链接（web:16）。
+  - **浏览器兼容核对**：`sqlite-wasm-vfs` sahpool 在 Chromium 108+、Firefox 111+、Safari 16.4+ 的 Dedicated Worker 中均可用；Chromium 与 WebKit（持久化上下文）E2E 全绿，Safari 无痕窗口（Playwright WebKit 默认非持久上下文）OPFS 不可用时自动退回内存模式并在顶栏提示。
+  - **CI 与文档**：`ci.yml` 的 `web` 任务串跑 `scripts/wasm-check.sh`、`scripts/build-web.sh` 与 Chromium `npm run e2e`；更新 `docs/sync.md`、`docs/building.md`、`docs/usage.md`、`docs/workspace.md`。
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 13 项 · 已完成 32 项 · [Archive](Archive)
+> 由 `to` 自动同步 · 未完成 12 项 · 已完成 33 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定

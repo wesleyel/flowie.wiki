@@ -6,8 +6,8 @@
 
 - **原生 TypeScript 界面（`web/src`）+ wasm 核心（`crates/flowie-wasm`）**，放弃 `gpui-pre-web`（canvas 渲染无无障碍、缺文件选择器与富剪贴板、需 `SharedArrayBuffer` 与 COOP/COEP、`flowie-app` 桌面依赖过多）。
 - **核心与存储**：`flowie-wasm` 运行在 Web Worker 中，加载 `flowie-core`（开 `store`、关 `writer-thread`，改用 inline writer）+ `flowie-sync` + `flowie-doc`（去 `native` feature）。SQLite 通过 `sqlite-wasm-rs` + `sqlite-wasm-vfs` sahpool 持久化在 **OPFS**，与桌面共用同一份 schema（不另做 IndexedDB）。
-- **同步与部署**：Worker 内 `fetch` driver 对接自建服务器；`flowie-server serve --web web/dist` 可托管构建产物，HTTPS 交给反向代理（见仓库 `docs/sync.md`）。对齐后同步改为可选（§3.1）。
-- **构建与检查**：`scripts/build-web.sh`（wasm 静态库需 rustup llvm-tools 的 `llvm-ar`）、`scripts/wasm-check.sh`（Node 下跑 wasm 测试）。
+- **同步与部署**：本地优先、同步可选；构建产物 `web/dist`（`base: "./"`）自动随 `pages.yml` 部署到 `https://wesleyel.github.io/flowie/app/`，也可放到任意 HTTPS 静态站点（根路径或子路径）或由 `flowie-server serve --web web/dist` 托管。`flowie-server` 在 `/v1/*` 返回 CORS 头（`Authorization: Bearer` 令牌鉴权，无 Cookie），静态托管端可直接跨源同步（见仓库 `docs/sync.md`）。
+- **构建与检查**：`scripts/build-web.sh`（wasm 静态库需 rustup llvm-tools 的 `llvm-ar`）、`scripts/wasm-check.sh`（Node 下跑 wasm 测试）、`cd web && npm run e2e`（Playwright 端到端测试，`FLOWIE_E2E_ALL=1` 额外跑 Firefox 与 WebKit）。
 
 ## 2. 现状（2026-11-28）
 
