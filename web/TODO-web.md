@@ -42,8 +42,9 @@
 - [x] 导入导出与 `.flowie` 分享包 @medium #web #web-p3
   文件选择器与拖入导入 OPML / Markdown / 文本（Workflowy 导出可用，可多选）；导出 OPML / Markdown / 纯文本（选中或整页）为下载文件；`.flowie` 包预览、Import a Copy / Update（三方合并，预览期间大纲变化时刷新对照）与导出（含附件）。⌘⇧I / ⌘⇧E。
   2026-11-29 完成：顶栏 ⇅ 与 ⌘⇧I（直接弹文件选择）/ ⌘⇧E 打开「导入与导出」；选择或拖入的文件放到当前页面末尾；导出当前页面（未在页面内时为主页）为 Markdown / 纯文本 / OPML / `.flowie`。分享包预览后按桌面逻辑导入（首次保留 ID，已导入过则为新 ID 副本）或更新（冲突逐条显示「你的 / 分享包」并选择），提交前若大纲已变则刷新对照并提示。未做：选中多条导出（web 暂无多选）、导出对话框的标题 / 描述 / 作者、分享包图片（wasm 无 `image_dir`，随 web:13 处理）。`flowie-wasm` 新增 `import_export_and_packages` 测试；`scripts/wasm-check.sh`、`npm run check`、`scripts/build-web.sh` 通过。
-- [ ] 图片：上传、粘贴、拖入，本地模式存图 @medium #web #web-p3
+- [x] 图片：上传、粘贴、拖入，本地模式存图 @medium #web #web-p3
   含原「浏览器内上传图片」待办。`ImageDir` 在 wasm 上不能用 `std::fs`：本地模式改存 OPFS 或 SQLite blob，同步模式上传到 `/v1/blobs/` 并在 bullet 之前送出；离线时排队。
+  2026-11-29 完成：图片文件存在 worker 的 OPFS `images/` 目录（按内容命名，同步访问句柄写入；无 OPFS 时放内存），Rust 只记 `blobs` 元数据（`stage_image` → `insert_images`，一次撤销，与桌面同样的插入位置：空 bullet 直接变图片，否则插在其后，否则页尾）。粘贴、拖到 bullet 上（插在其后）或拖到列表空白处（页尾）、斜杠菜单 Image 选择文件。同步：`next_saves` 的 body 先经 `save_images` 列出图片，HEAD 不在服务器就 PUT，再发 modify，失败则整批随退避重试（离线排队）；显示时本地没有就从服务器取，校验名字后存入 OPFS。分享包导出带图（`Package::export_with` 读调用方给的文件），导入前先把包里的图存好。未做：图片垃圾回收、点击放大预览、调整大小。`flowie-wasm` 新增 `images_are_staged_inserted_synced_and_packaged` 测试。
 - [ ] 设置页与教程大纲 @medium #web #web-p3
   通用（语言）、外观（主题、强调色、宽度）、快捷键（点选重绑、`+` 加键盘或鼠标侧键绑定、录制时 Backspace 删除，浏览器拦不住的组合键给替代键）、同步（见 web:3）、关于（版本、官网、GitHub、开源声明）；没有菜单栏，用顶栏菜单列出全部命令与快捷键；首次打开导入 `tutorial/<locale>.md`，帮助里可再加一份。
 - [ ] 虚拟滚动与增量渲染 @medium #web #web-p3 #perf
