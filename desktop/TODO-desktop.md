@@ -6,6 +6,7 @@
   2026-11-28 修复（601e47a）：Linux 上用 cx.set_prompt_builder 换成 Flowie 自己的 sheet（ui/prompt.rs），文字在 400px 内换行，跟随主题；GPUI 兜底框固定 288px 且说明不换行。Mac 上强制开启渲染核对过；Linux 真机待下次验收。
 - [x] 修复 Linux AppImage 缺少 libxkbcommon-x11 动态库 @low #linux
   2026-11-28 实现（6c8bcef）：bundle-linux.sh 用 ldd 找到构建机上的三个库拷进 usr/lib，patchelf --force-rpath 设 $ORIGIN/../lib（libxkbcommon-x11 设 $ORIGIN）；linux-deps.sh package 补 patchelf；release.yml 解包 AppImage 用 ldd 校验三个库都来自包内。待手动触发 Desktop Packages 或下次发版验证。
+- [x] 图片支持 SVG、caption 开头删除转为普通节点、文本中插入图片转为图片节点 @medium #image
 
 ## 长期 · Later
 
