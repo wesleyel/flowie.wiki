@@ -7,7 +7,7 @@
 <!-- to:home:start -->
 ## 桌面端、Linux 与用户反馈
 
-待办：[TODO-desktop](TODO-desktop)（未完成 4 / 已完成 3） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
+待办：[TODO-desktop](TODO-desktop)（未完成 4 / 已完成 4） · 文档：[反链条目：行内样式、隐藏当前页链接、长条目折叠](Backlink-Entries) · [用户反馈汇总](Feedback) · [Linux 版（预览）](Linux)
 
 ### 长期 · Later
 
@@ -21,13 +21,14 @@
   不阻塞任何里程碑，按需重构（见 [iOS §3.2](iOS-Cross-Platform)）。
 
 <details>
-<summary>已完成记录（3 项）</summary>
+<summary>已完成记录（4 项）</summary>
 
 - [x] 修复 Linux X11/Openbox 下永久删除确认框英文风险说明裁切 `low` `#linux`
   2026-11-28 修复（601e47a）：Linux 上用 cx.set_prompt_builder 换成 Flowie 自己的 sheet（ui/prompt.rs），文字在 400px 内换行，跟随主题；GPUI 兜底框固定 288px 且说明不换行。Mac 上强制开启渲染核对过；Linux 真机待下次验收。
 - [x] 修复 Linux AppImage 缺少 libxkbcommon-x11 动态库 `low` `#linux`
   2026-11-28 实现（6c8bcef）：bundle-linux.sh 用 ldd 找到构建机上的三个库拷进 usr/lib，patchelf --force-rpath 设 $ORIGIN/../lib（libxkbcommon-x11 设 $ORIGIN）；linux-deps.sh package 补 patchelf；release.yml 解包 AppImage 用 ldd 校验三个库都来自包内。待手动触发 Desktop Packages 或下次发版验证。
 - [x] 图片支持 SVG、caption 开头删除转为普通节点、文本中插入图片转为图片节点 `medium` `#image`
+- [x] 支持 PageUp/PageDown/Home/End 导航及 Shift+End 等选区快捷键 `medium` `#editor`
 
 </details>
 
@@ -182,7 +183,7 @@ _当前无未完成事项。_
 
 </details>
 
-> 由 `to` 自动同步 · 未完成 12 项 · 已完成 34 项 · [Archive](Archive)
+> 由 `to` 自动同步 · 未完成 12 项 · 已完成 35 项 · [Archive](Archive)
 <!-- to:home:end -->
 
 ## 维护约定
