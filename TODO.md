@@ -5,3 +5,5 @@
 ## 待办 · Next
 
 ## 以后 · Later
+
+## 收件箱 · Inbox
