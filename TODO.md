@@ -52,6 +52,8 @@
   只改主题选项（列表和收起后的当前值）；强调色选项仍用纯色。
 - [ ] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
   移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
-- [ ] MCP attach_image 改为只接受本地文件 path，去掉 base64 的 data 参数 #mac
+- [ ] MCP attach_image 改为只接受授权文件夹里的 path，去掉 base64 的 data 参数 #mac
+  设置→Agent 用打开面板选文件夹，存安全范围书签（加 files.bookmarks.app-scope），由 App 读文件。
+  须 canonicalize 后在该文件夹内、只读普通文件、限 MAX_BYTES、不在 UI 线程读；先在 App Store 版实测。
 - [ ] 修复进入节点后返回不能回到之前的位置（滚动位置与焦点） #mac
   全链路排查所有返回入口（后退快捷键、面包屑、Home、搜索/链接跳转后返回等），每处都回到上次位置才算完成。
