@@ -52,4 +52,4 @@
   只改主题选项（列表和收起后的当前值）；强调色选项仍用纯色。
 - [ ] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
   移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
-- [ ] 支持 MCP attach_image 用 path 读本地图片文件（SVG 可直接传文本），免得 agent 手写 base64 又慢又易错 #mac
+- [ ] MCP attach_image 改为只接受本地文件 path，去掉 base64 的 data 参数 #mac #mac
