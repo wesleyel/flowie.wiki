@@ -53,3 +53,5 @@
 - [ ] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
   移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
 - [ ] MCP attach_image 改为只接受本地文件 path，去掉 base64 的 data 参数 #mac
+- [ ] 修复进入节点后返回不能回到之前的位置（滚动位置与焦点） #mac
+  全链路排查所有返回入口（后退快捷键、面包屑、Home、搜索/链接跳转后返回等），每处都回到上次位置才算完成。
