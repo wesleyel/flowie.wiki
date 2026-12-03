@@ -46,3 +46,9 @@
   点圆点仍缩放；正文链接的无子节点目标同样定位，首页直属目标除外。
 - [ ] 把反向链接改成按路径分组，只显示以链接为中心的一行摘要
   备注默认不显示；引用数弹出列表用同一样式。
+- [ ] 设计 Flowie 原创浅色和深色主题，替换现有 Flowie Light、Dark
+  水墨方向：暖纸底、墨色字、石青强调色；沿用 flowie-light、flowie-dark 两个 id。
+- [ ] 把设置里的主题色点改成斜线分半的圆，显示底色和强调色
+  只改主题选项（列表和收起后的当前值）；强调色选项仍用纯色。
+- [ ] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
+  移除 Paper、Midnight、Black，旧选择和 extends 要有回退；高对比达 WCAG AAA，附第三方许可。
