@@ -51,4 +51,4 @@
 - [ ] 把设置里的主题色点改成斜线分半的圆，显示底色和强调色
   只改主题选项（列表和收起后的当前值）；强调色选项仍用纯色。
 - [ ] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
-  移除 Paper、Midnight、Black，旧选择和 extends 要有回退；高对比达 WCAG AAA，附第三方许可。
+  移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
