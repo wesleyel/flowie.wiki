@@ -6,10 +6,10 @@
     "editor": "大纲与编辑",
     "nav": "导航、搜索与反向链接",
     "keymap": "命令与快捷键",
-    "theme": "外观、主题与设置",
+    "ui": "界面、主题与设置",
     "i18n": "国际化（i18n）",
     "agent": "Agent 与 MCP",
-    "ios": "iOS"
+    "platform": "平台底层与适配"
   },
   "sort": "newest",
   "wip_limit": 5,
