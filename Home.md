@@ -13,5 +13,5 @@
 - **每周过一遍**：归档已完成的，清空 Inbox，Now 空了就从 Next 顶部补上。
 
 <!-- to:home:start -->
-> 由 `to` 自动同步 · 未完成 42 项 · 已完成 0 项 · [TODO](TODO)
+> 由 `to` 自动同步 · 未完成 42 项 · 已完成 1 项 · [TODO](TODO)
 <!-- to:home:end -->

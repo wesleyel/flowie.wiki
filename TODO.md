@@ -8,6 +8,7 @@
   toast.copied（pages/node_page/clipboard.rs:49）调用时已传 count，需查占位符为何没替换。
 - [ ] 加宽节点圆点的点击区域到约一级缩进，悬停反馈覆盖整个区域
   圆点不放大；别和左侧折叠箭头抢点击。
+- [x] 拍平 iOS 页面菜单，并让子页面也能打开设置 #ios
 
 ## 以后 · Later
 
