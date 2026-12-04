@@ -9,4 +9,4 @@
 - **标签**：`+scope` 不设限制（自由模块名）、`#tag` 标平台（`#mac` `#ios` `#web` `#linux`，空为全平台）或 `#manual`、`@now` / `@later`（阶段）、`@added(YYYY-MM-DD)` / `@done(YYYY-MM-DD)`（日期自动记录与排序）。
 - **备注不限长度**：须以 `YYYY-MM-DD` 日期开头，主要说明为什么（背景、动机、验收标准或 Discussion / PR / issue 链接），不写具体实现过程；设计细节写进代码或 `docs/`。
 
-查看完整分组列表：[TODO](TODO)
+查看完整分组列表：[TODO](TODO) · 设计方案：[iOS 交互设计方案](ios-interaction)（[HTML 交互原型](ios-redesign-draft.html)）
