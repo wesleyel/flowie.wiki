@@ -1,6 +1,6 @@
 {
   "output": "wiki/TODO.md",
-  "group_by": ["scope", "platform", "horizon"],
+  "group_by": ["horizon"],
   "platforms": ["mac", "ios", "web", "linux"],
   "scopes": {
     "editor": "大纲与编辑",
@@ -11,8 +11,7 @@
     "agent": "Agent 与 MCP",
     "platform": "平台底层与适配"
   },
-  "sort": "newest",
-  "wip_limit": 5,
+  "sort": "scope",
   "include_done": true,
   "summary": true
 }
