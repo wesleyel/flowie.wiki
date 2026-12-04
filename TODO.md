@@ -12,7 +12,7 @@
     圆点不放大；别和左侧折叠箭头抢点击。
 - [x] **国际化（i18n）**
   - [x] 修复复制节点后 Toast 显示原样的 {count} 占位符 #mac
-    实际为「拷贝链接」提示（toast.link_copied）漏传 count 参数；已修复并补充 i18n 占位符单测校验。
+    2026-12-04 实际为 toast.link_copied 漏传 count 参数，已修复并补占位符单测防回归。
 - [x] **iOS**
   - [x] 拍平 iOS 页面菜单，并让子页面也能打开设置 #ios
 
@@ -36,8 +36,11 @@
   - [ ] 支持节点内嵌查询，沿用现有搜索语法，结果显示在节点下
     按纯文本 {{query …}} 存储，/ 菜单插入；排除自身、限制条数，第一版只做勾选和跳转。
 - [ ] **iOS**
-  - [ ] 验证用 GPUI 做 iOS 前端、替换 UIKit 的可行性 #ios
-    只做原型，先测中文输入法、文本选择、VoiceOver、滚动性能和上架限制，达标再谈替换。
+  - [ ] GPUI 版 iOS 原型（替换 UIKit 可行性验证） #ios
+    2026-12-04 关联 PR #33（https://github.com/wesleyel/flowie/pull/33）；目标是验证用 GPUI 统一替代 UIKit 前端的长期可行性，需实测中文输入法、文本选择、VoiceOver、滚动性能及上架限制达标后再决定替换。
+    - [ ] 为 GPUI iOS 重做小屏触控界面：返回上一级、全部折叠展开、页面菜单与底栏 #ios
+    - [ ] 为 GPUI iOS 补抽屉式导航历史和按页滚动记忆 #ios
+    - [ ] vendor gpui-pre-ios 并补 VoiceOver 无障碍桥接 #ios
 
 ## 收件箱 · Inbox
 
@@ -49,7 +52,7 @@
     不挪到行尾，不新增节点属性。
   - [ ] 支持打字机模式，编辑时让光标所在行保持在屏幕固定高度
   - [ ] 支持阅读模式，只读锁定大纲防止误触编辑
-    保持现有大纲样式；仍可展开/折叠节点、勾选待办完成状态、点击链接和搜索。
+    2026-12-04 防止长文浏览时误触修改；保持现有大纲样式，仍可展开/折叠节点、勾选待办完成状态、点击链接和搜索。
 - [ ] **导航、搜索与反向链接**
   - [x] 修复进入节点后返回不能回到之前的位置（滚动位置与焦点） #mac
     全链路排查所有返回入口（后退快捷键、面包屑、Home、搜索/链接跳转后返回等），每处都回到上次位置才算完成。
@@ -63,25 +66,22 @@
   - [x] 更换打开废纸篓的默认键 ⌘⇧⌦ #mac
     笔记本键盘没有向前删除键。
   - [x] 给复制节点加默认键 ⌘D
-  - [ ] 核实 ⌃1–⌃4 展开层级是否被系统切换桌面截走 #mac #manual
+  - [x] 核实 ⌃1–⌃4 展开层级是否被系统切换桌面截走 #mac #manual
+    2026-12-04 已验证不会被系统切换桌面截走。
 - [ ] **外观、主题与设置**
   - [x] 把设置里的主题色点改成斜线分半的圆，显示底色和强调色
     只改主题选项（列表和收起后的当前值）；强调色选项仍用纯色。
   - [x] 重整内置主题：加 Catppuccin Latte、Mocha、Gruvbox Light、TokyoNight，只留一套浅深高对比
     移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
-  - [ ] 设计 Flowie 原创浅色和深色主题，替换现有 Flowie Light、Dark
-    水墨方向：暖纸底、墨色字、石青强调色；沿用 flowie-light、flowie-dark 两个 id。
+  - [x] 设计 Flowie 原创浅色和深色主题，替换现有 Flowie Light、Dark
+    2026-12-04 水墨方向（暖纸底、墨色字、石青强调色），沿用 flowie-light、flowie-dark，已完成。
   - [ ] 支持在设置里选择块级公式居中或居左对齐
 - [ ] **Agent 与 MCP**
   - [x] MCP attach_image 改为只接受授权文件夹里的 path（含 App Store 实测） #mac
-    设置→Agent 选文件夹并存安全范围书签；旧 base64 的 data 参数已标为弃用。
+    2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
   - [ ] 移除 MCP attach_image 已弃用的 base64 data 参数
-    按 MCP 稳定性规则，在后续次版本移除。
+    2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
 - [ ] **iOS**
-  - [ ] GPUI 版 iOS 原型 #ios
-    - [ ] 为 GPUI iOS 重做小屏触控界面：返回上一级、全部折叠展开、页面菜单与底栏 #ios
-    - [ ] 为 GPUI iOS 补抽屉式导航历史和按页滚动记忆 #ios
-    - [ ] vendor gpui-pre-ios 并补 VoiceOver 无障碍桥接 #ios
   - [ ] 补齐 UIKit 版 iOS 大纲功能，缺口经 flowie-ffi 接共享核心 #ios
     保留 SwiftUI/UIKit 界面，不嵌 GPUI；子项按顺序做。
     - [x] 支持用日历选日期打开日记 #ios
