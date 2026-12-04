@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 27 · ✅ 17
+> 🔥 0 · ⏳ 26 · ✅ 18
 
 ## ⏳ 长期计划
 
@@ -41,8 +41,6 @@
     - [ ] 支持导入导出 (2026-12-04)
     - [ ] 支持渲染行内和块级公式 (2026-12-04)
 - [ ] 支持在设置里选择块级公式居中或居左对齐 `+ui` (2026-12-03)
-- [ ] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
-  2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
 
 ## ✅ 已完成
 
@@ -70,6 +68,8 @@
   2026-12-04 实际为 toast.link_copied 漏传 count 参数，已修复并补占位符单测防回归。
 - [x] MCP attach_image 改为只接受授权文件夹里的 path（含 App Store 实测） `+agent` `#mac` (2026-12-03 → 2026-12-04)
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
+- [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
+  2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
 - [x] [废弃] GPUI 版 iOS 原型（替换 UIKit 可行性验证） `+platform` `#ios` (2026-12-03 → 2026-12-04)
   2026-12-04 关联 PR #33（https://github.com/wesleyel/flowie/pull/33）；目标是验证用 GPUI 统一替代 UIKit 前端的长期可行性，需实测中文输入法、文本选择、VoiceOver、滚动性能及上架限制达标后再决定替换。
   2026-12-04 废弃原因：无法与快捷指令、小组件、控制中心等 Apple 系统生态绑定，放弃替代 UIKit 路线。
