@@ -1,6 +1,19 @@
 # TODO
 
-> 🔥 0 · ⏳ 37 · ✅ 19
+> 🔥 5 · ⏳ 41 · ✅ 19
+
+## 🔥 当前在做
+
+- [ ] 修复向代码块粘贴多行文本被拆成多个代码块节点的问题 `+editor` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：paste_clipboard_item 在代码块中调用 paste_code_lines 按行拆分为多个节点，且 replace_edit_text_with 未对 BlockKind::Code 允许换行；应将多行代码完整粘贴到同一个代码块节点内。
+- [ ] 修复大型大纲 zoom-in/zoom-out 后在滚动条下方用滚轮滚动距离变短的问题 `+nav` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：zoom-in/zoom-out 后保留均匀估算行高使总高达到千万像素级，WheelScroll::step 以 f32 全局像素偏移累加小步长出现精度损失并触发 > 0.5px 边界中止阈值，导致剩余滚动距离被清零。
+- [ ] 修复大型大纲 zoom-in 后 zoom-out 回父页面时节点概率性掉出视窗下方的问题 `+nav` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：当前记录首行加行内偏移，在滚入或刚越过 header 时被丢弃且 scroll_to_reveal_item 按均匀估算行高重算会把目标节点挤到视窗下方（或缩小首行偏移）；改为记录 zoom-in 节点及其距视窗顶部偏移并在 zoom-out 后恢复原位。
+- [ ] 修复快速跳转面板方向键移出可视区域且首尾回绕的问题 `+ui` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：PaletteModal 在仅设 max_h 的 Sheet 内使列表容器撑满全部条目高度导致无法滚动（max_offset 为 0），且 move_selection 首尾使用 rem_euclid 回绕而非夹紧，方向键移动到顶部/底部外会落入不可见裁剪区。
+- [ ] 修复最大化窗口关闭重开后被错误恢复为全屏并隐藏标题栏按钮 `+platform` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：Place 仅用 fullscreen 布尔值区分窗口态，将 WindowBounds::Maximized 与 Fullscreen 合并并序列化为 fullscreen，重开时以 WindowBounds::Fullscreen 打开导致隐藏标题栏按钮。
 
 ## ⏳ 长期计划
 
@@ -23,6 +36,11 @@
 - [ ] 把标签和日期原地显示成小标签样式，未完成待办的过期日期变色 `+editor` (2026-12-03)
   不挪到行尾，不新增节点属性。
 - [ ] 支持打字机模式，编辑时让光标所在行保持在屏幕固定高度 `+editor` (2026-12-03)
+- [ ] 超大型大纲（十万级节点）性能优化 `+nav` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)，已由 super_outline bench（~24.7 万节点）量化阻塞耗时：
+  - [ ] 搜索与 quick_find 改为可暂停分批调度，避免 Ctrl+F/Ctrl+P 逐键全表同步阻塞（实测 190–241ms / 73–81ms） (2026-12-06)
+  - [ ] 折叠/增删移动与搜索结果内结构编辑改为局部增量刷新，避免全量重建 rows/display/HeightMap（实测 270–410ms） (2026-12-06)
+  - [ ] 加速启动冷缓存行高计算与 zoom_in/zoom_out 切换重建（实测首帧 725ms、open_zoom 850ms） (2026-12-06)
 - [ ] 支持可开关的大纲侧边栏，按首页顺序浏览并切换页面 `+nav` (2026-12-03)
   只列有子节点的条目和星标页，默认展开一层；不做文件夹，不新增数据结构。
 - [ ] 支持在搜索结果里原地展开匹配行的子节点 `+nav` (2026-12-03)
