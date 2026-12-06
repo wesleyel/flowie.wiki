@@ -1,19 +1,6 @@
 # TODO
 
-> 🔥 5 · ⏳ 41 · ✅ 19
-
-## 🔥 当前在做
-
-- [ ] 修复向代码块粘贴多行文本被拆成多个代码块节点的问题 `+editor` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：paste_clipboard_item 在代码块中调用 paste_code_lines 按行拆分为多个节点，且 replace_edit_text_with 未对 BlockKind::Code 允许换行；应将多行代码完整粘贴到同一个代码块节点内。
-- [ ] 修复大型大纲 zoom-in/zoom-out 后在滚动条下方用滚轮滚动距离变短的问题 `+nav` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：zoom-in/zoom-out 后保留均匀估算行高使总高达到千万像素级，WheelScroll::step 以 f32 全局像素偏移累加小步长出现精度损失并触发 > 0.5px 边界中止阈值，导致剩余滚动距离被清零。
-- [ ] 修复大型大纲 zoom-in 后 zoom-out 回父页面时节点概率性掉出视窗下方的问题 `+nav` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：当前记录首行加行内偏移，在滚入或刚越过 header 时被丢弃且 scroll_to_reveal_item 按均匀估算行高重算会把目标节点挤到视窗下方（或缩小首行偏移）；改为记录 zoom-in 节点及其距视窗顶部偏移并在 zoom-out 后恢复原位。
-- [ ] 修复快速跳转面板方向键移出可视区域且首尾回绕的问题 `+ui` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：PaletteModal 在仅设 max_h 的 Sheet 内使列表容器撑满全部条目高度导致无法滚动（max_offset 为 0），且 move_selection 首尾使用 rem_euclid 回绕而非夹紧，方向键移动到顶部/底部外会落入不可见裁剪区。
-- [ ] 修复最大化窗口关闭重开后被错误恢复为全屏并隐藏标题栏按钮 `+platform` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：Place 仅用 fullscreen 布尔值区分窗口态，将 WindowBounds::Maximized 与 Fullscreen 合并并序列化为 fullscreen，重开时以 WindowBounds::Fullscreen 打开导致隐藏标题栏按钮。
+> 🔥 0 · ⏳ 40 · ✅ 26
 
 ## ⏳ 长期计划
 
@@ -37,10 +24,15 @@
   不挪到行尾，不新增节点属性。
 - [ ] 支持打字机模式，编辑时让光标所在行保持在屏幕固定高度 `+editor` (2026-12-03)
 - [ ] 超大型大纲（十万级节点）性能优化 `+nav` (2026-12-06)
-  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)，已由 super_outline bench（~24.7 万节点）量化阻塞耗时：
-  - [ ] 搜索与 quick_find 改为可暂停分批调度，避免 Ctrl+F/Ctrl+P 逐键全表同步阻塞（实测 190–241ms / 73–81ms） (2026-12-06)
-  - [ ] 折叠/增删移动与搜索结果内结构编辑改为局部增量刷新，避免全量重建 rows/display/HeightMap（实测 270–410ms） (2026-12-06)
-  - [ ] 加速启动冷缓存行高计算与 zoom_in/zoom_out 切换重建（实测首帧 725ms、open_zoom 850ms） (2026-12-06)
+  2026-12-06 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)。同机 Apple M4 release 基准使用 247,001 个合成中英节点，其中一个父节点有 19,000 个直属子节点。以下耗时为单次观测，后续按操作到首帧和完整结果分别追踪。
+  - [x] 让大型大纲的 Ctrl+F 和快速跳转分批搜索，输入新查询即取消旧查询 (2026-12-06)
+    2026-12-06 Ctrl+F 输入处理从 193.7–246.7 ms 降至 2.7–2.9 ms，Ctrl+P 输入处理为 0.2–0.3 ms。已有输入法提交、快速改词和结果排序回归。
+  - [ ] 继续降低大型大纲结构编辑和批量折叠到首帧的耗时 (2026-12-06)
+    2026-12-06 批量折叠/展开由 10.14/11.03 秒降至 65.2/123.6 ms，命令到首帧仍为 65.1/122.2 ms。搜索结果中新建条目并绘制仍需 119.5 ms。继续分析全量行展开和列表重建；在同一基准机上重复测量整页展开/折叠的首帧 P95，以 50 ms 为目标。
+  - [x] 将冷启动首屏绘制与屏外行高计算分开，并消除缩放时重复重建 (2026-12-06)
+    2026-12-06 页面建立后的首帧由 726.8 ms 降至 4.0 ms，加载 SQLite、建立页面与首次绘制合计约 1.74 → 1.06 秒。缩放进入维基父页/返回首页的切换阶段由 857.4/862.6 ms 降至 63.7/60.9 ms。
+  - [ ] 缩短快速跳转完整结果的等待时间 (2026-12-06)
+    2026-12-06 分批搜索后 Ctrl+P 可继续输入，完整结果仍需约 159–182 ms。相同词条的同步 quick_find 从约 80–97 ms 增至 113–122 ms；优先定位扫描和排序开销，验证前 40 项及同分顺序一致。
 - [ ] 支持可开关的大纲侧边栏，按首页顺序浏览并切换页面 `+nav` (2026-12-03)
   只列有子节点的条目和星标页，默认展开一层；不做文件夹，不新增数据结构。
 - [ ] 支持在搜索结果里原地展开匹配行的子节点 `+nav` (2026-12-03)
@@ -84,6 +76,8 @@
 
 ## ✅ 已完成
 
+- [x] 修复向代码块粘贴多行文本被拆成多个代码块节点的问题 `+editor` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：paste_clipboard_item 在代码块中调用 paste_code_lines 按行拆分为多个节点，且 replace_edit_text_with 未对 BlockKind::Code 允许换行；应将多行代码完整粘贴到同一个代码块节点内。
 - [x] 编辑时只展开光标所在的标记，先让外部链接保持折叠 `+editor` (2026-12-03 → 2026-12-04)
   不做完整所见即所得；目的是减少点进一行时的换行跳动。
 - [x] 支持 Shift+Enter 在正文和备注里一律节点内换行 `+editor` (2026-12-03)
@@ -91,6 +85,11 @@
 - [x] 改用 ⌥Enter 进出备注，不再把光标后的文字搬进备注 `+editor` (2026-12-03)
   保留备注字段，不与正文合并。
 - [x] 支持在备注末尾空行再按回车时新建下一个节点 `+editor` (2026-12-03)
+- [x] 修复大型大纲 zoom-in/zoom-out 后在滚动条下方用滚轮滚动距离变短的问题 `+nav` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：zoom-in/zoom-out 后保留均匀估算行高使总高达到千万像素级，WheelScroll::step 以 f32 全局像素偏移累加小步长出现精度损失并触发 > 0.5px 边界中止阈值，导致剩余滚动距离被清零。
+- [x] 修复大型大纲 zoom-in 后 zoom-out 回父页面时节点概率性掉出视窗下方的问题 `+nav` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：当前记录首行加行内偏移，在滚入或刚越过 header 时被丢弃且 scroll_to_reveal_item 按均匀估算行高重算会把目标节点挤到视窗下方（或缩小首行偏移）；改为记录 zoom-in 节点及其距视窗顶部偏移并在 zoom-out 后恢复原位。
+  2026-12-06 已确认产品规则，详见 docs/dev/outline-navigation.md。历史后退恢复每次离开时的阅读视口，光标独立保存；缩小一级要求刚退出的节点可见，尽量保持进入前的屏幕高度。
 - [x] 修复进入节点后返回不能回到之前的位置（滚动位置与焦点） `+nav` `#mac` (2026-12-03)
   全链路排查所有返回入口（后退快捷键、面包屑、Home、搜索/链接跳转后返回等），每处都回到上次位置才算完成。
 - [x] 核实 ⌃1–⌃4 展开层级是否被系统切换桌面截走 `+keymap` `#mac` `#manual` (2026-12-03 → 2026-12-04)
@@ -100,6 +99,8 @@
 - [x] 更换打开废纸篓的默认键 ⌘⇧⌦ `+keymap` `#mac` (2026-12-03)
   笔记本键盘没有向前删除键。
 - [x] 给复制节点加默认键 ⌘D `+keymap` (2026-12-03)
+- [x] 修复快速跳转面板方向键移出可视区域且首尾回绕的问题 `+ui` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：PaletteModal 在仅设 max_h 的 Sheet 内使列表容器撑满全部条目高度导致无法滚动（max_offset 为 0），且 move_selection 首尾使用 rem_euclid 回绕而非夹紧，方向键移动到顶部/底部外会落入不可见裁剪区。
 - [x] 设计 Flowie 原创浅色和深色主题，替换现有 Flowie Light、Dark `+ui` (2026-12-03 → 2026-12-04)
   2026-12-04 水墨方向（暖纸底、墨色字、石青强调色），沿用 flowie-light、flowie-dark，已完成。
 - [x] 把设置里的主题色点改成斜线分半的圆，显示底色和强调色 `+ui` (2026-12-03)
@@ -112,6 +113,8 @@
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
 - [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
   2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
+- [x] 修复最大化窗口关闭重开后被错误恢复为全屏并隐藏标题栏按钮 `+platform` (2026-12-06)
+  2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：Place 仅用 fullscreen 布尔值区分窗口态，将 WindowBounds::Maximized 与 Fullscreen 合并并序列化为 fullscreen，重开时以 WindowBounds::Fullscreen 打开导致隐藏标题栏按钮。
 - [x] [废弃] GPUI 版 iOS 原型（替换 UIKit 可行性验证） `+platform` `#ios` (2026-12-03 → 2026-12-04)
   2026-12-04 关联 PR #33（https://github.com/wesleyel/flowie/pull/33）；目标是验证用 GPUI 统一替代 UIKit 前端的长期可行性，需实测中文输入法、文本选择、VoiceOver、滚动性能及上架限制达标后再决定替换。
   2026-12-04 废弃原因：无法与快捷指令、小组件、控制中心等 Apple 系统生态绑定，放弃替代 UIKit 路线。
