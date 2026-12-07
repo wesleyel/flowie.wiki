@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 2 · ✅ 70
+> 🔥 0 · ⏳ 2 · ✅ 86
 
 ## ⏳ 长期计划
 
@@ -110,6 +110,12 @@
     - [x] 支持渲染行内和块级公式 (2026-12-04 → 2026-12-07)
 - [x] 统一修饰键显示顺序（⌘/Ctrl 置首），并以结构化 VisualIcon 统一 /、右键、设置与搜索面板图标及颜色圆点 `+ui` (2026-12-07)
   2026-12-07 修饰键固定为 cmd-ctrl-alt-shift-fn 顺序；引入结构化 VisualIcon 与更多 Lucide 图标，修复命令面板颜色空心圆并统一四大面板图标。
+- [x] 打磨桌面端与 iOS 视觉细节并扩充深浅色及护眼主题 `+ui` (2026-12-07)
+  2026-12-07 针对桌面端与 iOS 全面视觉审查发现，收敛跨端设计令牌、修复截断与对齐破损，并扩充差异化深浅色及护眼主题。
+  - [x] 扩充桌面端深浅色与护眼主题，修复底层控件配色、同心圆角与行内胶囊 (2026-12-07)
+  - [x] 修复桌面端大纲页标题层级、左边缘对齐、图片卡片、侧边栏与行内查询排版 (2026-12-07)
+  - [x] 修复桌面端设置页宽度坍缩、滚动留白、文本省略号、日历状态与二级页顶栏 (2026-12-07)
+  - [x] 扩充 iOS 深浅色与护眼主题，修复安全区裁切、补全遮挡、大纲基线、键盘栏与 SVG 渲染 (2026-12-07)
 - [x] 修复快速跳转面板方向键移出可视区域且首尾回绕的问题 `+ui` (2026-12-06)
   2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：PaletteModal 在仅设 max_h 的 Sheet 内使列表容器撑满全部条目高度导致无法滚动（max_offset 为 0），且 move_selection 首尾使用 rem_euclid 回绕而非夹紧，方向键移动到顶部/底部外会落入不可见裁剪区。
 - [x] 设计并实现 1+6 模块化 GIF/MP4 全功能演示录制与合成脚本 `+ui` `#mac` (2026-12-06)
@@ -125,6 +131,16 @@
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
 - [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
   2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
+- [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
+  2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
+  - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
+    2026-12-07 Why: GPUI 生态缺少不依赖 WebView/图片光栅化的原生数学公式渲染器，且可避开已占用的 ratex-gpui（位图方案）与 ratex-render（官方库）命名冲突。Keypoint: 核心保持无 UI 依赖（MathLayout + ttf-parser 矢量轮廓提取与有界缓存），GPUI 的 MathElement 与无 m 字形字体回退（KaTeX_AMS/Size1-4）置于 optional gpui feature；需声明针对 gpui-pre 版本并避免与 Flowie 本地 gpui-pre-macos/web patch 裂出双版本，发布前检查 docs.rs 无头环境编译与 ratex-* 依赖许可兼容。
+  - [x] 拆分 scrollmap（Fenwick 变高虚拟列表高度引擎与 GPUI 滚动条模型） (2026-12-07)
+    2026-12-07 Why: GPUI uniform_list 仅支持等高，超长变高列表在估算与拖拽滚动条时易跳动及触发 f32 Pixels 精度损失。Keypoint: 纯数学核心（heights.rs 的 Fenwick 前缀和、find(y)、拖拽 frozen 防抖与 splice 增量更新）零 UI 依赖且兼容 wasm32；剥离 flowie_core::BlockKind 行高估算留在 flowie-editor 适配层；若后续附带 gpui-overlay-scrollbar（scrollbar.rs）需剥离 Theme 耦合改传样式配置。
+  - [x] 拆分 midrank（原 rank.rs：并发安全的 Base-62 Fractional Indexing） (2026-12-07)
+    2026-12-07 Why: 协同列表与 Local-first 大纲需要支持任意插入且不重排兄弟节点的排序键，现有轻量移植常缺并发防撞设计。Keypoint: 保持 Base-62 ASCII 字典序（与 SQLite BINARY 一致）、正负变长整数前缀控制连续头尾插长度、4 位随机后缀避免离线并发撞 key 与 between 严格不变量；零重依赖、原生支持 wasm32，Flowie 侧可在 flowie-core::rank 保留薄转发与现有 proptest。
+  - [x] 拆分 treeloom（无 IO 字段级 LWW 同步状态机与可移动树 CRDT 引擎） (2026-12-07)
+    2026-12-07 Why: 重型文档 CRDT（automerge/loro）对结构化节点应用过重，而自研分布式移动树（并发成环破环、删后复生 Revival、父节点挂起 Waiting）与字段级 HLC 同步是通用难点。Keypoint: 抽取 flowie-core/hlc.rs + tree 拓扑语义与 flowie-sync 无 IO 状态机（Engine/RecordStore/base 比较与 lost_text 冲突留档），将 Node/NodeId/BlockKind 等 Flowie 业务字段泛型化为 Payload；保持 wasm32 与 no-default-features 兼容，Flowie 通过适配器映射本地 schema。
 - [x] 修复最大化窗口关闭重开后被错误恢复为全屏并隐藏标题栏按钮 `+platform` (2026-12-06)
   2026-12-06 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34)：Place 仅用 fullscreen 布尔值区分窗口态，将 WindowBounds::Maximized 与 Fullscreen 合并并序列化为 fullscreen，重开时以 WindowBounds::Fullscreen 打开导致隐藏标题栏按钮。
 - [x] [废弃] GPUI 版 iOS 原型（替换 UIKit 可行性验证） `+platform` `#ios` (2026-12-03 → 2026-12-04)
@@ -134,3 +150,15 @@
   - [x] 为 GPUI iOS 补抽屉式导航历史和按页滚动记忆 `+nav` (2026-12-04)
   - [x] vendor gpui-pre-ios 并补 VoiceOver 无障碍桥接 (2026-12-04)
 - [x] 重构 commands 三层架构：保留底层 CommandRegistry 原语，引入强类型 ActionId 单一静态表投影快捷键/命令面板/斜杠/图标/菜单，并清理 CommandSpec 冗余字段 `+arch` (2026-12-07)
+- [x] 独立官网仓库重构（Astro + Starlight 绑定 flowie.org）与主仓文档解耦 `+website` (2026-12-07)
+  2026-12-07 Why: 将官网从简单宣传页升级为低维护、高价值的产品中心（站内双语文档与搜索、自动聚合更新日志与 RSS、社区讨论区），同时剥离主仓 website/ 与公开用户文档以减轻单仓体积与构建耦合。Keypoint: 挂在个人账号 wesleyel 下新建独立官网仓（如 wesleyel/flowie-site），绑定已购入并由 Cloudflare 管理的域名 https://flowie.org；基于 Astro + Starlight 重构（root 英文 / + zh-cn 中文 /zh-cn/），保留历史路径兼容与旧 wesleyel.github.io/flowie/* 301 跳转。
+  - [x] 初始化 Astro + Starlight 双语站点骨架、Pagefind 搜索与 Giscus 社区接入 (2026-12-07)
+    2026-12-07 Why: 建立免后端维护的双语文档、全文搜索与文档内问答沉淀基础设施。Keypoint: 配置 root(en) 与 zh-cn 双语路由及 Flowie 浅/深水墨设计令牌；启用内置 Pagefind 中英静态全文搜索（⌘K）；在文档底部接入 wesleyel/flowie 的 GitHub Discussions Giscus 组件（repoId=R_kgDOVysuMQ，Q&A categoryId=DIC_kwDOVysuMc4DLZdw），将中英文同篇文档归一化到同一讨论映射并实时跟随主题深浅色与界面语言。
+  - [x] 迁移并补齐中英双语用户手册、一页速查表与公开编译贡献文档 (2026-12-07)
+    2026-12-07 Why: 替代原跳往 GitHub 源码的纯英文 Markdown 外链，为全平台用户与外部贡献者提供闭环双语查阅体验。Keypoint: 迁入并双语化 docs/guide/{usage,sync,mcp}.md 与 tutorial/{en,zh-CN}.md，新增跨平台快捷键与搜索/行内语法一页速查表（Cheat Sheet）；docs/dev/ 仅迁出公开编译与贡献相关内容（building、translations 及 CONTRIBUTING 指南），其余内部架构与维护规范（workspace、outline-navigation、ui-framework、versioning、icloud、releases、wiki）留在 flowie 主仓供维护者与 Agent 参考。
+  - [x] 重构定制落地页、智能下载中心与自动聚合双语更新日志及 RSS (2026-12-07)
+    2026-12-07 Why: 零双写复用主仓 CHANGELOG*.md，提升下载稳定性与版更可订阅性。Keypoint: 构建期同步解析 wesleyel/flowie 的 CHANGELOG.md 与 CHANGELOG.zh-CN.md，生成带 #vX.Y.Z 锚点和分类徽章的双语 /changelog 时间线及 /rss.xml、/zh-cn/rss.xml；升级下载页（UA 首屏推荐 + 构建期全版本静态编译归档 + 同步方案对比）；迁移首页（含 #support）、竞品对比、隐私政策、使用条款、llms.txt 并保留 .html 历史路径别名。
+  - [x] 打通跨仓自动同步流水线、/app/ 网页版产物解耦与 Cloudflare/Pages 部署 (2026-12-07)
+    2026-12-07 Why: 避免官网仓重复安装 Rust/wasm-opt 编译客户端，确保主仓发版或改日志后官网自动更新。Keypoint: flowie 主仓在 web/ 或相关 crate 更新及发版时产出预编译 flowie-web-dist 归档并通过 Deploy Hook 唤醒官网仓；官网仓构建时同步主仓 CHANGELOG*.md、拉取静态 Releases 归档并解压网页版至 /app/，跑完死链与锚点校验后部署至 https://flowie.org。
+  - [x] 切换 flowie.org 入口并清理 flowie 主仓旧官网、用户文档与各端链接常量 (2026-12-07)
+    2026-12-07 Why: 完成单仓减负并保证客户端菜单、服务端跨域与商店元数据指向新域名且不断链。Keypoint: 删除主仓 website/ 与已迁出的 docs/guide/ 及公开编译/翻译文档；主仓 README.md 与 README.zh-CN.md 仅在顶部导航链接至 https://flowie.org 各栏目；同步更新桌面端与 iOS 的 WEBSITE_URL、appstore/fastlane 元数据、release-notes.sh、flowie-server 的 https://flowie.org Origin 白名单及截图脚本的 FLOWIE_WEBSITE_DIR 输出目录，并为旧 wesleyel.github.io/flowie/* 保留 301 重定向过渡。
