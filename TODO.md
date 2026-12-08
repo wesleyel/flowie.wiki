@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 5 · ✅ 132
+> 🔥 0 · ⏳ 5 · ✅ 133
 
 ## ⏳ 长期计划
 
@@ -254,6 +254,7 @@
 - [x] 使用 Wrangler 完成 flowie-site 生产部署与域名绑定 `+website` (2026-12-07)
 - [x] 升级官网性能基准页为支持多版本对比的交互式图表，并打通发版自动采集同步脚本 `+docs` (2026-12-08)
   2026-12-08 Why: 静态 Markdown 表格难以直观展示 1.4 ms 按键到数百毫秒冷启动的跨量级耗时及跨版本演进。在主仓维护结构化 docs/dev/benchmarks.json 与 just bench-record <version> 一键采集脚本，由 flowie-site 构建期自动同步并渲染支持版本选择、基线对比、对数/线性切换与演进趋势图的交互式看板。
+- [x] 拆分官网性能架构独立页面，并精简重设计基准测试交互图表 `+docs` (2026-12-08)
 - [x] 完成三套大纲性能基准复测，新增独立性能文档并移除散落的重复描述 `+docs` (2026-12-07)
 - [x] 迁移 App Store 发布素材与脚本至独立私有仓库，外部仓库命令与文档统一改为环境变量控制 `+release` (2026-12-07)
   Why: 剥离公开仓内的商店元数据、截图框脚本与送审配置，杜绝跨仓库硬编码相对路径。Keypoint: 将 appstore/ 及打包/加框/预检脚本整体迁至 FLOWIE_PRIVATE_DIR，保留开源许可证模板与 PrivacyInfo.xcprivacy 于主仓；所有跨仓库脚本与说明统一改由 FLOWIE_REPO / FLOWIE_SITE_DIR / FLOWIE_PRIVATE_DIR / FLOWIE_TAP_REPO / FLOWIE_WIKI_URL 环境变量控制。
