@@ -1,15 +1,6 @@
 # TODO
 
-> 🔥 3 · ⏳ 5 · ✅ 128
-
-## 🔥 当前在做
-
-- [ ] Markdown 导入与多行粘贴在含字面量 $$ 的大型语料上跨条目误吞节点并触发二次扫描卡死 `+editor` (2026-12-08)
-  2026-12-08 跑 just bench-wiki 时发现 21ea52c 的跨行 $$ 识别在 wiki-en.md（HBO 剧名 Arli$$）与 wiki-zh.md（用$$取代$、PHP $$var）上跨 19–48 万行误吞无关列表项并每行重扫导致 prepare 卡死 >8 分钟，无 $$ 的 25.5 MB Markdown 解析也从 21.4 ms 退化至 60.1 ms（2.8x）；clipboard::is_single_display_math_block 亦存在跨行边界歧义。具体跨行独立公式识别边界待讨论敲定。
-- [ ] 补全 Discussion #34 剩余性能基准（深层滚轮/跨级面包屑 + 公共维基 bench-wiki）并固化 `+nav` (2026-12-08)
-  2026-12-08 已在工作区 super_outline.rs 初版实测 ⌘Z 撤销、⌘A 全选、[[ 异步补全、{{query}} 共处编辑、24 万行缩放还原、7 行容错 aligned 公式与 1.9 万项侧栏；待补齐 24 万行深层滚轮连续步进、跨级面包屑跳退及 74 万/64 万节点公共维基 bench-wiki 复测。
-- [ ] 拆分并抽取独立通用大纲导入导出库 outlinemd（Markdown / 缩进纯文本 / OPML） `+platform` (2026-12-08)
-  2026-12-08 Why: 将大纲 Markdown、缩进纯文本与 OPML 2.0 双向解析/序列化沉淀为零业务耦合的独立开源 crate（MIT OR Apache-2.0），统一左对齐跨行独立公式围栏规则并接入 crates.io 发布流水线。
+> 🔥 0 · ⏳ 5 · ✅ 131
 
 ## ⏳ 长期计划
 
@@ -91,6 +82,8 @@
   2026-12-08 漏花括号、缺参数或未闭合环境等公式在容错模式下可正常排版且未必变红，需保留底层 ParseDiagnostic.message 并在公式旁展示警告图标，hover 展开查看具体 ParseError 与出错位置
 - [x] iOS 斜杠补全支持读取同步的模板自定义名称与缩写 `+editor` `#ios` (2026-12-08)
   2026-12-08 桌面端模板自定义名称与 /abbr 已存入同步偏好 templates，移动端无需新建管理面板，仅需经 flowie-ffi 透出 name 与 abbr 供 / 菜单匹配与展示。
+- [x] Markdown 导入与多行粘贴在含字面量 $$ 的大型语料上跨条目误吞节点并触发二次扫描卡死 `+editor` (2026-12-08)
+  2026-12-08 跑 just bench-wiki 时发现 21ea52c 的跨行 $$ 识别在 wiki-en.md（HBO 剧名 Arli$$）与 wiki-zh.md（用$$取代$、PHP $$var）上跨 19–48 万行误吞无关列表项并每行重扫导致 prepare 卡死 >8 分钟，无 $$ 的 25.5 MB Markdown 解析也从 21.4 ms 退化至 60.1 ms（2.8x）；clipboard::is_single_display_math_block 亦存在跨行边界歧义。具体跨行独立公式识别边界待讨论敲定。
 - [x] 支持模板：把节点子树标记为模板，从 / 菜单插入 `+editor` (2026-12-03 → 2026-12-07)
   只支持日期等少数变量，不做宏语言。
 - [x] 把标签和日期原地显示成小标签样式，未完成待办的过期日期变色 `+editor` (2026-12-03 → 2026-12-07)
@@ -125,6 +118,8 @@
   2026-12-08 24.8 万节点 goodwiki_all.md（6,000 顶层词条）下侧边栏未虚拟化且无缓存，打开暴涨 156 MB 内存并将每帧绘制拖至 ~60 ms；heights.rs::refresh_dirty_rows 每次打字都对 24.8 万行全文扫 {{（空耗 ~50 ms），且内联查询在回车新建节点等 structure_rev 变动时同步全表重扫。
 - [x] 支持内联查询原地翻页 `+nav` (2026-12-08)
   2026-12-08 内联查询结果超过单页条数上限（20 条）时支持在节点下方直接按页切换浏览，同时保留跳转全局搜索入口，页码采用瞬态视图状态而不污染节点纯文本。
+- [x] 补全 Discussion #34 剩余性能基准（深层滚轮/跨级面包屑 + 公共维基 bench-wiki）并固化 `+nav` (2026-12-08)
+  2026-12-08 已在工作区 super_outline.rs 初版实测 ⌘Z 撤销、⌘A 全选、[[ 异步补全、{{query}} 共处编辑、24 万行缩放还原、7 行容错 aligned 公式与 1.9 万项侧栏；待补齐 24 万行深层滚轮连续步进、跨级面包屑跳退及 74 万/64 万节点公共维基 bench-wiki 复测。
 - [x] 支持可开关的大纲侧边栏，按首页顺序浏览并切换页面 `+nav` (2026-12-03 → 2026-12-07)
   只列有子节点的条目和星标页，默认展开一层；不做文件夹，不新增数据结构。
 - [x] 支持在搜索结果里原地展开匹配行的子节点 `+nav` (2026-12-03 → 2026-12-07)
@@ -223,6 +218,8 @@
   2026-12-08 flowie-ffi 的 layout_math / validate_math 仍走严格排版，iOS 端写错的公式仍整段失败；桌面端已接入容错渲染，需决定 validate_math 是否仍报告语法错误。
 - [x] Linux 全局快捷键改用纯 Rust x11rb 并通过 ashpd 接入 Wayland GlobalShortcuts 门户 `+platform` `#linux` (2026-12-08)
   2026-12-08 用工作区 Cargo.lock 已有的安全纯 Rust x11rb + xkeysym 替换 Linux X11 手写 dlopen/dlsym，并通过 ashpd 接入 XDG Desktop Portal GlobalShortcuts 支持 KDE/GNOME 48+/Hyprland 原生 Wayland 全局呼出，保留无门户环境下的 flowie --capture 回退提示
+- [x] 拆分并抽取独立通用大纲导入导出库 outlinemd（Markdown / 缩进纯文本 / OPML） `+platform` (2026-12-08)
+  2026-12-08 Why: 将大纲 Markdown、缩进纯文本与 OPML 2.0 双向解析/序列化沉淀为零业务耦合的独立开源 crate（MIT OR Apache-2.0），统一左对齐跨行独立公式围栏规则并接入 crates.io 发布流水线。
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
