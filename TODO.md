@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 1 · ⏳ 2 · ✅ 98
+> 🔥 1 · ⏳ 2 · ✅ 99
 
 ## 🔥 当前在做
 
@@ -153,6 +153,8 @@
   2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
 - [x] 替换桌面端截图栈为基于 gpui/test-support 的无头 IPC 离屏渲染与自动化 `+platform` (2026-12-08)
   2026-12-08 现有 screenshots 栈依赖真实可见窗口、osascript 查询 CGWindowID 与 screencapture -l，受物理 2x Retina 显示器、屏幕录制权限、窗口遮挡与鼠标意外悬停影响；改为 HeadlessAppContext + Metal/Wgpu 离屏渲染器（render_to_image）配合 IPC 确定性时钟与按键仿真，并同步迁移 $FLOWIE_PRIVATE_DIR/scripts/macos.py。
+- [x] 支持桌面端全局快捷键呼出独立快捷录入浮窗（Quick Capture） `+platform` (2026-12-08)
+  2026-12-08 支持在任意应用下通过可配置的系统级全局热键（及托盘菜单、应用内命令）呼出轻量浮动快捷录入面板，默认追加至今日日记并可切换目标节点；复用单一 DocumentSession 保证撤销栈、本地持久化与多端同步零分叉，草稿防误触丢失且兼容 Mac App Store 沙盒。
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
