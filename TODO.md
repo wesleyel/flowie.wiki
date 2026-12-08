@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 5 · ✅ 133
+> 🔥 0 · ⏳ 5 · ✅ 137
 
 ## ⏳ 长期计划
 
@@ -84,6 +84,12 @@
   2026-12-08 桌面端模板自定义名称与 /abbr 已存入同步偏好 templates，移动端无需新建管理面板，仅需经 flowie-ffi 透出 name 与 abbr 供 / 菜单匹配与展示。
 - [x] Markdown 导入与多行粘贴在含字面量 $$ 的大型语料上跨条目误吞节点并触发二次扫描卡死 `+editor` (2026-12-08)
   2026-12-08 跑 just bench-wiki 时发现 21ea52c 的跨行 $$ 识别在 wiki-en.md（HBO 剧名 Arli$$）与 wiki-zh.md（用$$取代$、PHP $$var）上跨 19–48 万行误吞无关列表项并每行重扫导致 prepare 卡死 >8 分钟，无 $$ 的 25.5 MB Markdown 解析也从 21.4 ms 退化至 60.1 ms（2.8x）；clipboard::is_single_display_math_block 亦存在跨行边界歧义。具体跨行独立公式识别边界待讨论敲定。
+- [x] 修复两个高行（如多行块级公式）下方新建节点时视口反向回滚并将新节点压到窗口最底边的问题 `+editor` (2026-12-08)
+  2026-12-08 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34#discussioncomment-20230790)：commit_structure 在新行尚未首次布局（bounds_for_item 返回 None）时立即调用 scroll_to_reveal_item，而 gpui ListState::scroll_to_reveal_item 在 start_ix == scroll_top.item_ix（如视口顶锚点落在高公式下半段、goal_top 落在同一高公式上半段）时因 start_ix >= scroll_top.item_ix 误将 offset_in_item 反向回退。
+- [x] 修复含折叠公式的多段编辑行中内部链接胶囊相邻文本吞并链接区间导致光标跳字的问题 `+editor` (2026-12-08)
+  2026-12-08 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34#discussioncomment-20230790)：SegmentedLayout::effective_text_raw_range 使用闭区间 atom_for_edge 匹配 token 首尾边界，使紧邻链接胶囊前后的普通文本 token 吞并整个内部链接 raw_range，导致光标移动到 link.end 时仍被前驱 token 画在胶囊左侧并在下一次按右方向键时视觉跳过链接后首字符。
+- [x] 修复备注首尾行按 Shift+↑/↓ 无法将文本选区延伸至备注开头或末尾的问题 `+editor` (2026-12-08)
+  2026-12-08 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34#discussioncomment-20230790) 复核备注跨节点扩选隔离设计时发现：维持鼠标拖选与键盘扩选隔离在备注内防误触，但 NodePage::extend_block 在延伸到首尾偏移 0/len 之前就对 Target::Note 提前返回，导致备注首行按 Shift+↑ 或末行按 Shift+↓ 无反应。
 - [x] 支持模板：把节点子树标记为模板，从 / 菜单插入 `+editor` (2026-12-03 → 2026-12-07)
   只支持日期等少数变量，不做宏语言。
 - [x] 把标签和日期原地显示成小标签样式，未完成待办的过期日期变色 `+editor` (2026-12-03 → 2026-12-07)
@@ -120,6 +126,8 @@
   2026-12-08 内联查询结果超过单页条数上限（20 条）时支持在节点下方直接按页切换浏览，同时保留跳转全局搜索入口，页码采用瞬态视图状态而不污染节点纯文本。
 - [x] 补全 Discussion #34 剩余性能基准（深层滚轮/跨级面包屑 + 公共维基 bench-wiki）并固化 `+nav` (2026-12-08)
   2026-12-08 已在工作区 super_outline.rs 初版实测 ⌘Z 撤销、⌘A 全选、[[ 异步补全、{{query}} 共处编辑、24 万行缩放还原、7 行容错 aligned 公式与 1.9 万项侧栏；待补齐 24 万行深层滚轮连续步进、跨级面包屑跳退及 74 万/64 万节点公共维基 bench-wiki 复测。
+- [x] 修复超大型展开大纲拖拽移动节点触发 O(N^2) 线性扫描卡死与每像素全表遍历掉帧，并补充拖拽性能基准 `+nav` (2026-12-08)
+  2026-12-08 来自 Discussion #34 (https://github.com/wesleyel/flowie/discussions/34#discussioncomment-20230790)：NodePage 根容器 on_drag_move 每次鼠标移动遍历全量 this.rows，且批量展开 >4096 行后 DisplayPos.hint_range 跨度达数十万行导致 fast_window_lookup 退化为无上限线性扫描且永不触发建哈希表，单次拖拽事件触发 300 亿次比较卡死主线程近 10 秒；建表后每事件全表查 bounds_for_item 仍掉帧。一并在 super_outline.rs 补充大规模展开态拖拽基准。
 - [x] 支持可开关的大纲侧边栏，按首页顺序浏览并切换页面 `+nav` (2026-12-03 → 2026-12-07)
   只列有子节点的条目和星标页，默认展开一层；不做文件夹，不新增数据结构。
 - [x] 支持在搜索结果里原地展开匹配行的子节点 `+nav` (2026-12-03 → 2026-12-07)
