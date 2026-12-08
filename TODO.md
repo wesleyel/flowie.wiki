@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 3 · ✅ 147
+> 🔥 0 · ⏳ 3 · ✅ 150
 
 ## ⏳ 长期计划
 
@@ -244,6 +244,12 @@
   2026-12-08 用工作区 Cargo.lock 已有的安全纯 Rust x11rb + xkeysym 替换 Linux X11 手写 dlopen/dlsym，并通过 ashpd 接入 XDG Desktop Portal GlobalShortcuts 支持 KDE/GNOME 48+/Hyprland 原生 Wayland 全局呼出，保留无门户环境下的 flowie --capture 回退提示
 - [x] 拆分并抽取独立通用大纲导入导出库 outlinemd（Markdown / 缩进纯文本 / OPML） `+platform` (2026-12-08)
   2026-12-08 Why: 将大纲 Markdown、缩进纯文本与 OPML 2.0 双向解析/序列化沉淀为零业务耦合的独立开源 crate（MIT OR Apache-2.0），统一左对齐跨行独立公式围栏规则并接入 crates.io 发布流水线。
+- [x] 精简桌面端构建的 GPUI 跨平台冗余特性与默认调试依赖 `+platform` (2026-12-08)
+  2026-12-08 桌面端原先在所有非 wasm 目标统一开启 font-kit/wayland/x11/windows-manifest 并默认启用 debug-api（拉入 gpui/test-support 及 proptest 等 21 个测试依赖），导致跨平台无关构建脚本与测试支撑代码在日常构建中无谓编译并破坏 workspace 内 gpui 特性集复用。
+  - [x] 按目标操作系统拆分 gpui 与 gpui_platform 的平台专属 feature (2026-12-08)
+    2026-12-08 将 font-kit/runtime_shaders 仅限 macOS、wayland/x11 仅限 Linux/FreeBSD、windows-manifest 仅限 Windows，避免非 Windows 构建无谓编译 embed-resource 构建依赖链。
+  - [x] 将 flowie-app 的 debug-api 移出默认 feature，并在 CI 独立覆盖 (2026-12-08)
+    2026-12-08 日常 cargo build / cargo run 默认不再启用 gpui/test-support 及 proptest 等 21 个测试依赖，消除 workspace 内 gpui 双套特性重复编译；截图与帧率诊断按需通过 --features debug-api 启用，并在 CI 显式校验 debug-api 构建与单测。
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
