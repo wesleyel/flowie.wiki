@@ -1,13 +1,16 @@
 # TODO
 
-> 🔥 0 · ⏳ 4 · ✅ 123
+> 🔥 1 · ⏳ 3 · ✅ 126
+
+## 🔥 当前在做
+
+- [ ] 复用 NodePage 重构快捷录入面板并移除公式报错浮窗点击跳源码 `+ui` (2026-12-08)
+  2026-12-08 采用独立草稿 DocumentSession + 紧凑模式 NodePage + 主库只读补全桥接重构快捷录入，移除顶栏待办开关，支持置底底栏、原生滚动、全功能大纲编辑与 Cmd+Enter 保存，并移除公式语法提示浮窗无效的点击定位源码
 
 ## ⏳ 长期计划
 
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
-- [ ] flowie-ffi 的公式排版与校验接入容错渲染 `+platform` `#ios` (2026-12-08)
-  2026-12-08 flowie-ffi 的 layout_math / validate_math 仍走严格排版，iOS 端写错的公式仍整段失败；桌面端已接入容错渲染，需决定 validate_math 是否仍报告语法错误。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
   2026-12-05 削减各端安装包与浏览器首屏下载体积，去掉未使用的传递依赖、重复证书表与未压缩静态资源。
   - [x] 移除同步 HTTP 客户端内置的重复 Mozilla 根证书表，按平台复用系统证书与原生 TLS (2026-12-05 → 2026-12-07)
@@ -78,6 +81,8 @@
   2026-12-08 在 aligned 的某一行写 \sqrt{2 而不闭合时，分组路径（非参数扫描）不会在 \\ 处截断，后面的行并入根号内；\text{ 里嵌套 \sout{ 未闭合时整体变红（语料删括号变异 8/927）。\frac 这类参数路径已在同步点截断，需把同样的就地闭合补到分组解析。
 - [x] 为容错渲染的语法错误公式捕获 ParseError 并增加 icon 悬停展开提示 `+editor` (2026-12-08)
   2026-12-08 漏花括号、缺参数或未闭合环境等公式在容错模式下可正常排版且未必变红，需保留底层 ParseDiagnostic.message 并在公式旁展示警告图标，hover 展开查看具体 ParseError 与出错位置
+- [x] iOS 斜杠补全支持读取同步的模板自定义名称与缩写 `+editor` `#ios` (2026-12-08)
+  2026-12-08 桌面端模板自定义名称与 /abbr 已存入同步偏好 templates，移动端无需新建管理面板，仅需经 flowie-ffi 透出 name 与 abbr 供 / 菜单匹配与展示。
 - [x] 支持模板：把节点子树标记为模板，从 / 菜单插入 `+editor` (2026-12-03 → 2026-12-07)
   只支持日期等少数变量，不做宏语言。
 - [x] 把标签和日期原地显示成小标签样式，未完成待办的过期日期变色 `+editor` (2026-12-03 → 2026-12-07)
@@ -158,6 +163,8 @@
 - [x] 给复制节点加默认键 ⌘D `+keymap` (2026-12-03)
 - [x] 收敛 TextField 回车与 Esc 冒泡语义，修复命令面板、快速跳转与设置搜索串扰 `+ui` (2026-12-08)
   2026-12-08 TextField 在仅通过 cx.subscribe 监听而未显式设置 on_submit/on_escape 闭包时仍向上冒泡 edit.newline 与 search.escape，导致命令面板（77/81 个命令）与快速跳转按回车确认前先切裂当前编辑节点，设置页搜索框按 Esc 清空时穿透关闭整个设置页。
+- [x] 为 iOS 接入精简双语首次启动上手教程与设置页重开入口 `+ui` `#ios` (2026-12-08)
+  2026-12-08 仅说明 iOS 已有的触控手势、Aa 格式面板、链接、镜像、模板、公式、速记与 iCloud 同步功能，不对标桌面版重教程；首次同步拉到既有大纲时自动丢弃未改动的预置教程。
 - [x] 支持在设置里选择块级公式居中或居左对齐 `+ui` (2026-12-03 → 2026-12-07)
 - [x] UI 交互与视觉重做 `+ui` `#ios` (2026-12-04 → 2026-12-07)
   2026-12-04 替代原 iOS 一期改版、页面菜单及圆点热区等零散调整；方案见 wiki/ios-interaction.md。
@@ -202,6 +209,8 @@
   2026-12-08 现有 screenshots 栈依赖真实可见窗口、osascript 查询 CGWindowID 与 screencapture -l，受物理 2x Retina 显示器、屏幕录制权限、窗口遮挡与鼠标意外悬停影响；改为 HeadlessAppContext + Metal/Wgpu 离屏渲染器（render_to_image）配合 IPC 确定性时钟与按键仿真，并同步迁移 $FLOWIE_PRIVATE_DIR/scripts/macos.py。
 - [x] 支持桌面端全局快捷键呼出独立快捷录入浮窗（Quick Capture） `+platform` (2026-12-08)
   2026-12-08 支持在任意应用下通过可配置的系统级全局热键（及托盘菜单、应用内命令）呼出轻量浮动快捷录入面板，默认追加至今日日记并可切换目标节点；复用单一 DocumentSession 保证撤销栈、本地持久化与多端同步零分叉，草稿防误触丢失且兼容 Mac App Store 沙盒。
+- [x] flowie-ffi 的公式排版与校验接入容错渲染 `+platform` `#ios` (2026-12-08)
+  2026-12-08 flowie-ffi 的 layout_math / validate_math 仍走严格排版，iOS 端写错的公式仍整段失败；桌面端已接入容错渲染，需决定 validate_math 是否仍报告语法错误。
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
