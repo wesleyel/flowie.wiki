@@ -1,9 +1,22 @@
 # TODO
 
-> 🔥 0 · ⏳ 3 · ✅ 127
+> 🔥 3 · ⏳ 5 · ✅ 128
+
+## 🔥 当前在做
+
+- [ ] Markdown 导入与多行粘贴在含字面量 $$ 的大型语料上跨条目误吞节点并触发二次扫描卡死 `+editor` (2026-12-08)
+  2026-12-08 跑 just bench-wiki 时发现 21ea52c 的跨行 $$ 识别在 wiki-en.md（HBO 剧名 Arli$$）与 wiki-zh.md（用$$取代$、PHP $$var）上跨 19–48 万行误吞无关列表项并每行重扫导致 prepare 卡死 >8 分钟，无 $$ 的 25.5 MB Markdown 解析也从 21.4 ms 退化至 60.1 ms（2.8x）；clipboard::is_single_display_math_block 亦存在跨行边界歧义。具体跨行独立公式识别边界待讨论敲定。
+- [ ] 补全 Discussion #34 剩余性能基准（深层滚轮/跨级面包屑 + 公共维基 bench-wiki）并固化 `+nav` (2026-12-08)
+  2026-12-08 已在工作区 super_outline.rs 初版实测 ⌘Z 撤销、⌘A 全选、[[ 异步补全、{{query}} 共处编辑、24 万行缩放还原、7 行容错 aligned 公式与 1.9 万项侧栏；待补齐 24 万行深层滚轮连续步进、跨级面包屑跳退及 74 万/64 万节点公共维基 bench-wiki 复测。
+- [ ] 拆分并抽取独立通用大纲导入导出库 outlinemd（Markdown / 缩进纯文本 / OPML） `+platform` (2026-12-08)
+  2026-12-08 Why: 将大纲 Markdown、缩进纯文本与 OPML 2.0 双向解析/序列化沉淀为零业务耦合的独立开源 crate（MIT OR Apache-2.0），统一左对齐跨行独立公式围栏规则并接入 crates.io 发布流水线。
 
 ## ⏳ 长期计划
 
+- [ ] 1.9 万项侧栏展开状态下普通叶子节点打字单键耗时约 31.8 ms（关闭侧栏 4.0 ms） `+nav` (2026-12-08)
+  2026-12-08 Discussion #34 扩展基准实测：18,996 项虚拟化侧栏稳态渲染已降至 6.1 ms，但任意叶子节点打字会触发全局 content_rev 导致侧栏缓存失效并重扫 24.7 万节点。
+- [ ] 真实维基语料冷启动 open_ms 较官网基线增加约 70–114 ms `+nav` (2026-12-08)
+  2026-12-08 hyperfine 20 轮复测 Discussion #34 原件：折叠与展开 P95 均优于或持平官网基线，但 open_ms 在维基语料.md（677.7 -> 747.6 ms）与 goodwiki_all.md（520.9 -> 635.4 ms）上增加约 10%–22%。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
@@ -208,6 +221,8 @@
   2026-12-08 支持在任意应用下通过可配置的系统级全局热键（及托盘菜单、应用内命令）呼出轻量浮动快捷录入面板，默认追加至今日日记并可切换目标节点；复用单一 DocumentSession 保证撤销栈、本地持久化与多端同步零分叉，草稿防误触丢失且兼容 Mac App Store 沙盒。
 - [x] flowie-ffi 的公式排版与校验接入容错渲染 `+platform` `#ios` (2026-12-08)
   2026-12-08 flowie-ffi 的 layout_math / validate_math 仍走严格排版，iOS 端写错的公式仍整段失败；桌面端已接入容错渲染，需决定 validate_math 是否仍报告语法错误。
+- [x] Linux 全局快捷键改用纯 Rust x11rb 并通过 ashpd 接入 Wayland GlobalShortcuts 门户 `+platform` `#linux` (2026-12-08)
+  2026-12-08 用工作区 Cargo.lock 已有的安全纯 Rust x11rb + xkeysym 替换 Linux X11 手写 dlopen/dlsym，并通过 ashpd 接入 XDG Desktop Portal GlobalShortcuts 支持 KDE/GNOME 48+/Hyprland 原生 Wayland 全局呼出，保留无门户环境下的 flowie --capture 回退提示
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
