@@ -1,25 +1,11 @@
 # TODO
 
-> 🔥 8 · ⏳ 2 · ✅ 91
+> 🔥 1 · ⏳ 2 · ✅ 98
 
 ## 🔥 当前在做
 
-- [ ] 修复大型大纲 ListState 重入借用闪退、搜索块选残留与多行报错公式失焦闪退 `+editor` (2026-12-08)
-  2026-12-08 >4096 行大纲在 DisplayPos 未建索引时于 List::prepaint -> render_row -> is_block_selected 内重入访问 ListState::logical_scroll_top 触发 RefCell 崩溃（全选、编辑任意行后按 Esc 单行块选、块选后搜索等均触发）；此外 mathglyph::MathElement 报错分支对含换行符的多行公式直接调用 shape_line 会触发 GPUI 断言闪退。
-- [ ] 统一引用、正文与公式的多行粘贴策略，并修复多行节点 Markdown 往返错入备注 `+editor` (2026-12-08)
-  2026-12-08 向 Quote、Paragraph 及公式标记内粘贴多行文本（如多行 aligned 公式）时应保留在当前节点内而非按行拆成普通列表节点；同时修复 io::text 导出再导入多行正文时续行被误归入 note 字段导致多行公式断裂的问题。
 - [ ] 恢复编辑态公式下方实时预览并支持输入期词法级容错标红渲染 `+editor` (2026-12-08)
   2026-12-08 行内公式仅对光标正在编辑的单个公式展开源码并在下方展示实时预览（同行其余公式保持原地渲染），独立公式编辑时继续下方预览；引入词法栈自动补齐与未写完命令/缺失参数标红占位，消除编写复杂多行公式时的频繁空白闪烁。
-- [ ] 支持模板自定义名称、斜杠缩写触发与模板管理面板（含 is:template 搜索） `+editor` (2026-12-08)
-  2026-12-08 支持为单行或多行模板设置独立显示名与 / 缩写触发词，补充 is:template 搜索谓词与模板管理面板以支持快速定位跳转源节点、改名设缩写与移除模板。
-- [ ] 虚拟化大纲侧边栏并消除打字与结构编辑时的内联查询全表扫描 `+nav` (2026-12-08)
-  2026-12-08 24.8 万节点 goodwiki_all.md（6,000 顶层词条）下侧边栏未虚拟化且无缓存，打开暴涨 156 MB 内存并将每帧绘制拖至 ~60 ms；heights.rs::refresh_dirty_rows 每次打字都对 24.8 万行全文扫 {{（空耗 ~50 ms），且内联查询在回车新建节点等 structure_rev 变动时同步全表重扫。
-- [ ] 支持内联查询原地翻页 `+nav` (2026-12-08)
-  2026-12-08 内联查询结果超过单页条数上限（20 条）时支持在节点下方直接按页切换浏览，同时保留跳转全局搜索入口，页码采用瞬态视图状态而不污染节点纯文本。
-- [ ] 收敛 TextField 回车与 Esc 冒泡语义，修复命令面板、快速跳转与设置搜索串扰 `+ui` (2026-12-08)
-  2026-12-08 TextField 在仅通过 cx.subscribe 监听而未显式设置 on_submit/on_escape 闭包时仍向上冒泡 edit.newline 与 search.escape，导致命令面板（77/81 个命令）与快速跳转按回车确认前先切裂当前编辑节点，设置页搜索框按 Esc 清空时穿透关闭整个设置页。
-- [ ] 替换桌面端截图栈为基于 gpui/test-support 的无头 IPC 离屏渲染与自动化 `+platform` (2026-12-08)
-  2026-12-08 现有 screenshots 栈依赖真实可见窗口、osascript 查询 CGWindowID 与 screencapture -l，受物理 2x Retina 显示器、屏幕录制权限、窗口遮挡与鼠标意外悬停影响；改为 HeadlessAppContext + Metal/Wgpu 离屏渲染器（render_to_image）配合 IPC 确定性时钟与按键仿真，并同步迁移 $FLOWIE_PRIVATE_DIR/scripts/macos.py。
 
 ## ⏳ 长期计划
 
@@ -39,6 +25,12 @@
 
 ## ✅ 已完成
 
+- [x] 修复大型大纲 ListState 重入借用闪退、搜索块选残留与多行报错公式失焦闪退 `+editor` (2026-12-08)
+  2026-12-08 >4096 行大纲在 DisplayPos 未建索引时于 List::prepaint -> render_row -> is_block_selected 内重入访问 ListState::logical_scroll_top 触发 RefCell 崩溃（全选、编辑任意行后按 Esc 单行块选、块选后搜索等均触发）；此外 mathglyph::MathElement 报错分支对含换行符的多行公式直接调用 shape_line 会触发 GPUI 断言闪退。
+- [x] 统一引用、正文与公式的多行粘贴策略，并修复多行节点 Markdown 往返错入备注 `+editor` (2026-12-08)
+  2026-12-08 向 Quote、Paragraph 及公式标记内粘贴多行文本（如多行 aligned 公式）时应保留在当前节点内而非按行拆成普通列表节点；同时修复 io::text 导出再导入多行正文时续行被误归入 note 字段导致多行公式断裂的问题。
+- [x] 支持模板自定义名称、斜杠缩写触发与模板管理面板（含 is:template 搜索） `+editor` (2026-12-08)
+  2026-12-08 支持为单行或多行模板设置独立显示名与 / 缩写触发词，补充 is:template 搜索谓词与模板管理面板以支持快速定位跳转源节点、改名设缩写与移除模板。
 - [x] 支持模板：把节点子树标记为模板，从 / 菜单插入 `+editor` (2026-12-03 → 2026-12-07)
   只支持日期等少数变量，不做宏语言。
 - [x] 把标签和日期原地显示成小标签样式，未完成待办的过期日期变色 `+editor` (2026-12-03 → 2026-12-07)
@@ -69,6 +61,10 @@
 - [x] 改用 ⌥Enter 进出备注，不再把光标后的文字搬进备注 `+editor` (2026-12-03)
   保留备注字段，不与正文合并。
 - [x] 支持在备注末尾空行再按回车时新建下一个节点 `+editor` (2026-12-03)
+- [x] 虚拟化大纲侧边栏并消除打字与结构编辑时的内联查询全表扫描 `+nav` (2026-12-08)
+  2026-12-08 24.8 万节点 goodwiki_all.md（6,000 顶层词条）下侧边栏未虚拟化且无缓存，打开暴涨 156 MB 内存并将每帧绘制拖至 ~60 ms；heights.rs::refresh_dirty_rows 每次打字都对 24.8 万行全文扫 {{（空耗 ~50 ms），且内联查询在回车新建节点等 structure_rev 变动时同步全表重扫。
+- [x] 支持内联查询原地翻页 `+nav` (2026-12-08)
+  2026-12-08 内联查询结果超过单页条数上限（20 条）时支持在节点下方直接按页切换浏览，同时保留跳转全局搜索入口，页码采用瞬态视图状态而不污染节点纯文本。
 - [x] 支持可开关的大纲侧边栏，按首页顺序浏览并切换页面 `+nav` (2026-12-03 → 2026-12-07)
   只列有子节点的条目和星标页，默认展开一层；不做文件夹，不新增数据结构。
 - [x] 支持在搜索结果里原地展开匹配行的子节点 `+nav` (2026-12-03 → 2026-12-07)
@@ -113,6 +109,8 @@
 - [x] 更换打开废纸篓的默认键 ⌘⇧⌦ `+keymap` `#mac` (2026-12-03)
   笔记本键盘没有向前删除键。
 - [x] 给复制节点加默认键 ⌘D `+keymap` (2026-12-03)
+- [x] 收敛 TextField 回车与 Esc 冒泡语义，修复命令面板、快速跳转与设置搜索串扰 `+ui` (2026-12-08)
+  2026-12-08 TextField 在仅通过 cx.subscribe 监听而未显式设置 on_submit/on_escape 闭包时仍向上冒泡 edit.newline 与 search.escape，导致命令面板（77/81 个命令）与快速跳转按回车确认前先切裂当前编辑节点，设置页搜索框按 Esc 清空时穿透关闭整个设置页。
 - [x] 支持在设置里选择块级公式居中或居左对齐 `+ui` (2026-12-03 → 2026-12-07)
 - [x] UI 交互与视觉重做 `+ui` `#ios` (2026-12-04 → 2026-12-07)
   2026-12-04 替代原 iOS 一期改版、页面菜单及圆点热区等零散调整；方案见 wiki/ios-interaction.md。
@@ -153,6 +151,8 @@
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
 - [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
   2026-12-04 已在代码与 docs/guide/mcp.md 中标为 Deprecated；因需遵循 MCP 兼容策略，留待后续次版本移除。
+- [x] 替换桌面端截图栈为基于 gpui/test-support 的无头 IPC 离屏渲染与自动化 `+platform` (2026-12-08)
+  2026-12-08 现有 screenshots 栈依赖真实可见窗口、osascript 查询 CGWindowID 与 screencapture -l，受物理 2x Retina 显示器、屏幕录制权限、窗口遮挡与鼠标意外悬停影响；改为 HeadlessAppContext + Metal/Wgpu 离屏渲染器（render_to_image）配合 IPC 确定性时钟与按键仿真，并同步迁移 $FLOWIE_PRIVATE_DIR/scripts/macos.py。
 - [x] 拆分并发布可复用基础 crate 到 crates.io（mathglyph、scrollmap、midrank、treeloom） `+platform` (2026-12-07)
   2026-12-07 Why: 沉淀 Flowie 中具备独立通用价值的算法与渲染基建，回馈 Rust / GPUI / Local-first 社区，避免内部耦合阻碍复用。Keypoint: 暂定名 mathglyph / scrollmap / midrank / treeloom（2026-12-07 核实 crates.io 均未占用）；拆出的独立库采用 MIT OR Apache-2.0 双许可（flowie-app 维持 GPL-3.0-or-later）；优先留在 Flowie workspace 内通过 path 联合开发与回归测试，同步更新 deny.toml 白名单并确保 wasm32 与 cargo publish --dry-run 通过。
   - [x] 拆分 mathglyph（原 flowie-math：RaTeX 原生公式布局与 GPUI 渲染） (2026-12-07)
