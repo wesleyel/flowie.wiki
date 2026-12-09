@@ -1,9 +1,11 @@
 # TODO
 
-> 🔥 0 · ⏳ 3 · ✅ 150
+> 🔥 0 · ⏳ 11 · ✅ 166
 
 ## ⏳ 长期计划
 
+- [ ] 修复光标位于公式尾部时按回车丢失焦点而非新建节点 `+editor` (2026-12-09)
+  2026-12-09 当光标位于公式尾部时输入回车，当前会丢失编辑指针（焦点），而不是新建一个 bullet 节点；预期与其他行尾一致按回车新建节点并保持焦点在新建节点上。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
@@ -19,6 +21,30 @@
   - [ ] 跟进裁剪 gpui 默认启用的冷门位图解码格式（exr、tiff、dds 等） `#mac` `#linux` (2026-12-05)
     2026-12-05 gpui 动态分发 15 种位图格式导致 LTO 无法剔除未用的影视与贴图解码器（单架构约 365 KB）；优先向上游反馈或升级裁剪，避免本地多维护整包补丁。
     2026-12-07 核查 gpui-pre =0.3.14（及 gpui-pre-apple、gpui-pre-windows）均硬编码启用 image 0.25.10 的 15 种位图 feature；本地裁剪需整包 vendor 数千个上游文件，违背反补丁维护原则，保持待上游 gpui-kit 精简 feature 后升级闭合。
+- [ ] 数据流性能架构后续：统一变更流与视图永远拼接 `+perf` (2026-12-09)
+  2026-12-09 Why: 数据流审计（同步/核心模型/展示管线/渲染搜索四路）发现外部改动、批量操作与渲染普遍退化为 O(N) 全量路径；首批（同步整批合并、内容类远端免重建、精确远端 Outcome、mirror 守卫局部化）已落地，余下按收益排序记录于子任务。
+  - [x] Outcome 携带变更清单，同步/agent/导入的结构改动也走增量拼接，并去掉 agent 跟随编辑的二次 refresh_reset (2026-12-09)
+  - [x] 远端放置类变更复用 put 的增量分支；revived/moved 判定改为局部，消除一次冲突后永久全量 reindex (2026-12-09)
+  - [x] 每节点 changed_rev 列替代 256 条 recent_records 窗口，消费者掉队时打补丁而非重建 (2026-12-09)
+  - [x] 宽父节点：rank_bounds 只读邻居、二分删除、删除计数 relist，新增 trash_many / move_many (2026-12-09)
+  - [x] 高度细化改为 idle 任务，glyph 缓存改 FxHashMap，RowKey 按内容戳缓存，不再每帧整窗自旋 (2026-12-09)
+  - [x] 搜索模式下外部改动与折叠走切片过滤；QuickFind 语料与 Ctrl+F 扫描移到后台执行器 (2026-12-09)
+  - [x] 行富文本缓存与 cached 视图（侧栏/头部/滚动条），AppShell 不再无条件 notify (2026-12-09)
+  - [x] 去掉 4096 行与 32 条变更上限；ListState 带尺寸提示 splice；长期以 SumTree 可见行树取代 flatten→diff (2026-12-09)
+  - [x] Web OPFS 去抖合并导出；写线程把同步元数据并入同一事务；sync bases 懒加载与后台打开工作区 (2026-12-09)
+  - [x] 新增同步基准（首次同步、千条远端批次、单条远端编辑）与 mirror/宽父/搜索中编辑场景基准 (2026-12-09)
+  - [ ] Ctrl+F 过滤扫描移到后台执行器（基于 Send 的大纲文字快照） (2026-12-09)
+    FilterRows 需要 &Tree，Tree 非 Send；需先做可在后台读取的 SearchCorpus 快照（id、父索引、深度、标志、文字 arena），按覆盖层修补而非重建
+  - [ ] 侧栏与行改为 cached 视图，屏外改动不重绘整窗 (2026-12-09)
+    实测（release）：原生菜单构建约 20µs/帧，主题解析约 1.4µs，配置克隆约 0.1µs，不值得改。
+    NodePage 对每个外部改动都 notify；要跳过屏外改动的重绘，Outcome 需带出链接变化（反链计数、页脚、内联查询都依赖屏外内容）。
+    真正的收益在 GPUI cached 视图：侧栏改为实体并 .cached()，行视图按测得高度 cached，需显式 notify 接线。
+  - [ ] ListState 带尺寸提示的 splice（需修补 gpui-pre），大块插入不再重置列表 (2026-12-09)
+    gpui-pre 的 ListState::splice 只插入无尺寸提示的项（has_unknown_height），所以插入超过 200 行仍用 reset_with_uniform_height 重建两遍 SumTree 并丢掉已测高度；需给 gpui-pre 打补丁加带尺寸提示的 splice。
+    长期：以 SumTree 可见行树取代 flatten→diff。
+  - [ ] 把同步 bases 移出内存（合并时从数据库读取或紧凑存储）：每条约 830 B JSON，2 万条的大纲多占约 25 MB (2026-12-09)
+  - [ ] 撤销步骤共享文本（Value::Text/Note 用 Arc<str>，相邻步骤共享 after/before）与打字快速路径：长代码块 2000 步撤销最坏约 80 MB (2026-12-09)
+  - [ ] persist 借用写入：take_dirty 不再在主线程克隆脏节点（大导入约数十 ms） (2026-12-09)
 
 ## ✅ 已完成
 
@@ -286,5 +312,13 @@
   2026-12-08 Why: 静态 Markdown 表格难以直观展示 1.4 ms 按键到数百毫秒冷启动的跨量级耗时及跨版本演进。在主仓维护结构化 docs/dev/benchmarks.json 与 just bench-record <version> 一键采集脚本，由 flowie-site 构建期自动同步并渲染支持版本选择、基线对比、对数/线性切换与演进趋势图的交互式看板。
 - [x] 拆分官网性能架构独立页面，并精简重设计基准测试交互图表 `+docs` (2026-12-08)
 - [x] 完成三套大纲性能基准复测，新增独立性能文档并移除散落的重复描述 `+docs` (2026-12-07)
+- [x] 桌面端新增自动版本更新与双语更新说明提示，并将最新包与更新清单托管至 Cloudflare R2 (media.flowie.org) 与官网 `+release` `#app` `#web` (2026-12-09)
+  复用 ureq、sha2 与 self-replace，Mac App Store 沙盒版自动屏蔽外部更新，支持设置中勾选接收 -rc 候选版。
 - [x] 迁移 App Store 发布素材与脚本至独立私有仓库，外部仓库命令与文档统一改为环境变量控制 `+release` (2026-12-07)
   Why: 剥离公开仓内的商店元数据、截图框脚本与送审配置，杜绝跨仓库硬编码相对路径。Keypoint: 将 appstore/ 及打包/加框/预检脚本整体迁至 FLOWIE_PRIVATE_DIR，保留开源许可证模板与 PrivacyInfo.xcprivacy 于主仓；所有跨仓库脚本与说明统一改由 FLOWIE_REPO / FLOWIE_SITE_DIR / FLOWIE_PRIVATE_DIR / FLOWIE_TAP_REPO / FLOWIE_WIKI_URL 环境变量控制。
+- [x] 同步与外部改动的增量派生（批量合并、内容类远端记录免重建、精确 Outcome、mirror 守卫局部化） `+sync` (2026-12-09)
+  2026-12-09 Why: 数据流审计发现同步每条远端记录都全量 reindex（首次同步 O(N²)），远端/agent 改动只报告结构变化导致整页重排，教程自带的 mirror 关闭了所有结构编辑的增量拼接。目标：外部改动与本地编辑一样走增量路径。
+  - [x] 同步整批合并后一次应用到大纲 (2026-12-09)
+  - [x] 内容类远端记录跳过全量重建 (2026-12-09)
+  - [x] 远端改动生成精确 Outcome，文本类远端编辑走内容快路径 (2026-12-09)
+  - [x] mirror 守卫局部化，教程 mirror 不再关闭结构编辑的增量拼接 (2026-12-09)
