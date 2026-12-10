@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 13 · ✅ 182
+> 🔥 0 · ⏳ 13 · ✅ 185
 
 ## ⏳ 长期计划
 
@@ -350,6 +350,10 @@
 - [x] 完成三套大纲性能基准复测，新增独立性能文档并移除散落的重复描述 `+docs` (2026-12-07)
 - [x] macOS 按 Apple Silicon 与 Intel 分别发版 DMG，合并校验和至 SHA256SUMS.txt 并修复自动更新 `+release` `#mac` (2026-12-10)
   2026-12-10 将 macOS 打包从通用 zip 拆分为 arm64 与 x64 独立 DMG，合并发布校验文件为 SHA256SUMS.txt，并同步修复客户端 DMG/分架构自动更新、Homebrew Cask 与官网同步脚本。
+- [x] 引入 cargo-xtask 统一工程检查与跨平台发布脚本 `+release` (2026-12-10)
+  2026-12-10 用轻量 Rust xtask 收口静态检查、跨平台桌面打包、校验和与 Homebrew 更新，避免内联 Python/PowerShell/Shell 碎片
+  - [x] Phase 1: 搭建 xtask 并迁移 release-notes、check-formats 与 smoke-mcp (2026-12-10)
+  - [x] Phase 2: 统一桌面跨平台打包、SHA256SUMS.txt 校验和与 Homebrew Cask 更新 (2026-12-10)
 - [x] 桌面端新增自动版本更新与双语更新说明提示，并将最新包与更新清单托管至 Cloudflare R2 (media.flowie.org) 与官网 `+release` `#app` `#web` (2026-12-09)
   复用 ureq、sha2 与 self-replace，Mac App Store 沙盒版自动屏蔽外部更新，支持设置中勾选接收 -rc 候选版。
 - [x] 迁移 App Store 发布素材与脚本至独立私有仓库，外部仓库命令与文档统一改为环境变量控制 `+release` (2026-12-07)
