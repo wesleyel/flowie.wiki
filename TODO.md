@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 12 · ✅ 180
+> 🔥 0 · ⏳ 13 · ✅ 182
 
 ## ⏳ 长期计划
 
@@ -8,6 +8,8 @@
   2026-12-10 与 ⌘↓ / ⌘↑（当前块）对应；Org 的 S-TAB 也是循环层级。
 - [ ] 网页端页面后退 / 前进的默认键避开浏览器自带键 `+keymap` `#web` (2026-12-10)
   Mac 上 ⌘⌥←/→ 是 Chrome 切换标签页；Windows/Linux 上 Alt+←/→ 是浏览器后退 / 前进。
+- [ ] 网页端字体选择器可选用本机已安装的字体（Chrome / Edge） `+ui` `#web` (2026-12-10)
+  2026-12-10 网页版字体列表只有内置的 IBM Plex Sans、Liberation Mono 等；浏览器默认不暴露系统字体。Chromium 103+ 的 Local Font Access（queryLocalFonts，需 HTTPS、用户点击触发并授权）可取到字体文件数据注册进排版引擎：选择器加「使用本机字体…」，记住所选字体并在启动时重新载入；Safari / Firefox 不支持时隐藏入口。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
@@ -62,6 +64,8 @@
   2026-12-10 对照 Notion、Obsidian 实时预览、Workflowy；⌥-点击选中、⌥-双击改名，光标碰着的标签 / 日期 / 链接照常编辑。
 - [x] 胶囊与图片统一为一个底层类型，右键面板按类型给出可编辑字段与操作 `+editor` (2026-12-10)
   2026-12-10 外部链接：显示文本 + 网址；引用：显示文本 + 原条目标题（一键恢复）+ 取消链接；图片：对应字段待定。字段与操作描述放在不依赖 GPUI 的编辑层，面板按描述统一渲染。
+- [x] 网页端公式的数字、括号与运算符不再被画成斜体 `+editor` `#web` (2026-12-10)
+  2026-12-10 KaTeX 字体文件把 Italic / Bold 也标成 Regular，网页端按样式标记挑字形时把 KaTeX_Main 的斜体当成了常规体；Mac 不受影响。
 - [x] 修复在镜像内按回车新建节点后丢失焦点 `+editor` (2026-12-09)
   2026-12-09 当光标位于公式尾部时输入回车，当前会丢失编辑指针（焦点），而不是新建一个 bullet 节点；预期与其他行尾一致按回车新建节点并保持焦点在新建节点上。
   2026-12-09 触发场景（桌面端）：光标紧贴公式闭合符外侧（`$x^2$|` 或 `$$x^2$$|`）时按回车。
@@ -344,6 +348,8 @@
   2026-12-08 Why: 静态 Markdown 表格难以直观展示 1.4 ms 按键到数百毫秒冷启动的跨量级耗时及跨版本演进。在主仓维护结构化 docs/dev/benchmarks.json 与 just bench-record <version> 一键采集脚本，由 flowie-site 构建期自动同步并渲染支持版本选择、基线对比、对数/线性切换与演进趋势图的交互式看板。
 - [x] 拆分官网性能架构独立页面，并精简重设计基准测试交互图表 `+docs` (2026-12-08)
 - [x] 完成三套大纲性能基准复测，新增独立性能文档并移除散落的重复描述 `+docs` (2026-12-07)
+- [x] macOS 按 Apple Silicon 与 Intel 分别发版 DMG，合并校验和至 SHA256SUMS.txt 并修复自动更新 `+release` `#mac` (2026-12-10)
+  2026-12-10 将 macOS 打包从通用 zip 拆分为 arm64 与 x64 独立 DMG，合并发布校验文件为 SHA256SUMS.txt，并同步修复客户端 DMG/分架构自动更新、Homebrew Cask 与官网同步脚本。
 - [x] 桌面端新增自动版本更新与双语更新说明提示，并将最新包与更新清单托管至 Cloudflare R2 (media.flowie.org) 与官网 `+release` `#app` `#web` (2026-12-09)
   复用 ureq、sha2 与 self-replace，Mac App Store 沙盒版自动屏蔽外部更新，支持设置中勾选接收 -rc 候选版。
 - [x] 迁移 App Store 发布素材与脚本至独立私有仓库，外部仓库命令与文档统一改为环境变量控制 `+release` (2026-12-07)
