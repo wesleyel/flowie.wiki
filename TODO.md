@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 13 · ✅ 186
+> 🔥 0 · ⏳ 13 · ✅ 187
 
 ## ⏳ 长期计划
 
@@ -355,6 +355,7 @@
   - [x] Phase 1: 搭建 xtask 并迁移 release-notes、check-formats 与 smoke-mcp (2026-12-10)
   - [x] Phase 2: 统一桌面跨平台打包、SHA256SUMS.txt 校验和与 Homebrew Cask 更新 (2026-12-10)
   - [x] 精简 xtask 依赖：移除 clap(derive)、toml 与 serde_json，消除 proc-macro 冷编译开销 (2026-12-10)
+  - [x] Phase 3: 迁移独立 crate 发布工具与 Web/Wasm 工具链到 xtask (2026-12-10)
 - [x] 桌面端新增自动版本更新与双语更新说明提示，并将最新包与更新清单托管至 Cloudflare R2 (media.flowie.org) 与官网 `+release` `#app` `#web` (2026-12-09)
   复用 ureq、sha2 与 self-replace，Mac App Store 沙盒版自动屏蔽外部更新，支持设置中勾选接收 -rc 候选版。
 - [x] 迁移 App Store 发布素材与脚本至独立私有仓库，外部仓库命令与文档统一改为环境变量控制 `+release` (2026-12-07)
