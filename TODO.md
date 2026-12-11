@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 13 · ✅ 198
+> 🔥 0 · ⏳ 13 · ✅ 199
 
 ## ⏳ 长期计划
 
@@ -12,6 +12,7 @@
   2026-12-10 网页版字体列表只有内置的 IBM Plex Sans、Liberation Mono 等；浏览器默认不暴露系统字体。Chromium 103+ 的 Local Font Access（queryLocalFonts，需 HTTPS、用户点击触发并授权）可取到字体文件数据注册进排版引擎：选择器加「使用本机字体…」，记住所选字体并在启动时重新载入；Safari / Firefox 不支持时隐藏入口。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
+  2026-12-11 注意：在 [patch.crates-io] 覆写 ratex-* 期间，cargo package 的独立解包校验不会应用根 Cargo.toml 的 patch，会回退解析 crates.io 官方 0.1.16 从而因缺少 ParseOptions / RecoveryKind / parse_tolerant 编译失败；目前 cargo xtask crate check 对存在直接依赖被 patch 的 crate 自动改用 --no-verify 放行打包阶段检查，并拦截 tag/publish；待上游 PR erweixin/RaTeX#200 合入发版并移除 patch 后即可恢复完整校验与发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
   2026-12-05 削减各端安装包与浏览器首屏下载体积，去掉未使用的传递依赖、重复证书表与未压缩静态资源。
   - [x] 移除同步 HTTP 客户端内置的重复 Mozilla 根证书表，按平台复用系统证书与原生 TLS (2026-12-05 → 2026-12-07)
@@ -314,6 +315,9 @@
     2026-12-11 Why: 一致性用例目前 19 条，覆盖标签块、锚点、patch、笔记与要点，但缺公式与笔记交织、图片路径含中文、以及不合规标签块按字面量保留的边界组合。
 - [x] MCP current 报告图片文件夹状态 `+agent` (2026-12-11)
   2026-12-11 Why: Agent 无法从工具里得知是否已配置图片文件夹及路径，插图前只能猜或反复问用户。现在 current 会返回 'Images: …' 一行（已设置则给出路径，未设置则说明需要在 设置 → Agent 选择）。
+- [x] xtask 用轻量解析库替换手写解析 `+agent` (2026-12-11)
+  2026-12-11 lexopt 管参数，tinyjson 管 MCP 回复，toml-span 读 Cargo.toml；写回仍是原文字节替换，注释与列宽不变。
+  2026-12-11 Why: xtask 手写了参数解析、JSON 递归下降和行级 TOML 解析（约 450 行可直接删掉的脚手架），容易在 --flag=value、转义、内联表上出错。改用 lexopt（零依赖）、tinyjson（零依赖）、toml-span（仅 smallvec），全部无过程宏；写回 Cargo.toml 仍按原始字节切片替换以保留注释与排版。净减约 450 行。
 - [x] MCP attach_image 改为只接受授权文件夹里的 path（含 App Store 实测） `+agent` `#mac` (2026-12-03 → 2026-12-04)
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
 - [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
