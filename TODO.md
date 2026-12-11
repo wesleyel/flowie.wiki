@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 13 · ✅ 189
+> 🔥 0 · ⏳ 15 · ✅ 189
 
 ## ⏳ 长期计划
 
@@ -10,6 +10,10 @@
   Mac 上 ⌘⌥←/→ 是 Chrome 切换标签页；Windows/Linux 上 Alt+←/→ 是浏览器后退 / 前进。
 - [ ] 网页端字体选择器可选用本机已安装的字体（Chrome / Edge） `+ui` `#web` (2026-12-10)
   2026-12-10 网页版字体列表只有内置的 IBM Plex Sans、Liberation Mono 等；浏览器默认不暴露系统字体。Chromium 103+ 的 Local Font Access（queryLocalFonts，需 HTTPS、用户点击触发并授权）可取到字体文件数据注册进排版引擎：选择器加「使用本机字体…」，记住所选字体并在启动时重新载入；Safari / Firefox 不支持时隐藏入口。
+- [ ] MCP 显式暴露图片文件夹是否已设置及具体路径 `+agent` (2026-12-11)
+  2026-12-11 Why: Agent 无法从 MCP 工具中提前得知是否已配置图片文件夹及其路径（沙盒容器目录受系统权限保护也无法读取 settings.json），导致插图前只能猜测或反复询问用户。可在 MCP instructions、工具描述或只读状态中显式返回是否已设置及当前路径。
+- [ ] MCP batch 操作支持传入 attach_image `+agent` (2026-12-11)
+  2026-12-11 Why: 当前 batch 仅支持 create/journal/update/complete/move/delete，批量插图替换笔记时无法把 attach_image 与 delete 合并进同一事务，只能逐条插图产生大量零散撤销步；支持在 batch 中传入 attach_image（并支持 $key 引用）即可原子提交、一次撤销。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
