@@ -1,6 +1,6 @@
 # TODO
 
-> 🔥 0 · ⏳ 15 · ✅ 189
+> 🔥 0 · ⏳ 13 · ✅ 198
 
 ## ⏳ 长期计划
 
@@ -10,10 +10,6 @@
   Mac 上 ⌘⌥←/→ 是 Chrome 切换标签页；Windows/Linux 上 Alt+←/→ 是浏览器后退 / 前进。
 - [ ] 网页端字体选择器可选用本机已安装的字体（Chrome / Edge） `+ui` `#web` (2026-12-10)
   2026-12-10 网页版字体列表只有内置的 IBM Plex Sans、Liberation Mono 等；浏览器默认不暴露系统字体。Chromium 103+ 的 Local Font Access（queryLocalFonts，需 HTTPS、用户点击触发并授权）可取到字体文件数据注册进排版引擎：选择器加「使用本机字体…」，记住所选字体并在启动时重新载入；Safari / Firefox 不支持时隐藏入口。
-- [ ] MCP 显式暴露图片文件夹是否已设置及具体路径 `+agent` (2026-12-11)
-  2026-12-11 Why: Agent 无法从 MCP 工具中提前得知是否已配置图片文件夹及其路径（沙盒容器目录受系统权限保护也无法读取 settings.json），导致插图前只能猜测或反复询问用户。可在 MCP instructions、工具描述或只读状态中显式返回是否已设置及当前路径。
-- [ ] MCP batch 操作支持传入 attach_image `+agent` (2026-12-11)
-  2026-12-11 Why: 当前 batch 仅支持 create/journal/update/complete/move/delete，批量插图替换笔记时无法把 attach_image 与 delete 合并进同一事务，只能逐条插图产生大量零散撤销步；支持在 batch 中传入 attach_image（并支持 $key 引用）即可原子提交、一次撤销。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
 - [ ] 客户端体积优化 `+platform` (2026-12-05)
@@ -56,6 +52,7 @@
 
 ## ✅ 已完成
 
+- [x] 修复含行内公式的行从右向左拖选时选不中第一个中文字符 `+editor` (2026-12-11)
 - [x] 将节点的展开/折叠状态纳入撤销重做栈 `+editor` (2026-12-09 → 2026-12-10)
   2026-12-09 误触发全部折叠、层级折叠或单个节点展开/折叠后，当前无法通过撤销/重做恢复之前的展开状态；需将展开/折叠状态变更纳入撤销重做栈（含批量操作）。
   2026-12-09 范围限定为大纲正文的展开/折叠（快捷键折叠已进撤销栈，未覆盖的是点击箭头等未聚焦时的展开/折叠）；侧栏与搜索结果的展开不入栈。
@@ -171,6 +168,8 @@
 - [x] 改用 ⌥Enter 进出备注，不再把光标后的文字搬进备注 `+editor` (2026-12-03)
   保留备注字段，不与正文合并。
 - [x] 支持在备注末尾空行再按回车时新建下一个节点 `+editor` (2026-12-03)
+- [x] 修复在内联查询结果里勾选待办后，页面跳回被编辑条目原位置的问题 `+nav` (2026-12-11)
+  2026-12-11 在节点下方的内联查询结果中点击某条待办的复选框，页面会意外滚动到这条待办在大纲里的原始位置；勾选应留在原地，视图不动。
 - [x] 为侧边栏增加「全部展开」「全部折叠」按钮 `+nav` (2026-12-09 → 2026-12-10)
   2026-12-09 侧边栏目前只能逐项展开/折叠，条目多时需要一键整体展开或收起；放在侧栏顶部的小按钮。
   2026-12-10 两个图标按钮放在侧栏「大纲」标题右侧，只改侧栏自己的展开状态，不改大纲折叠、不进撤回栈。
@@ -296,6 +295,25 @@
   移除 Paper、Midnight、Black，不做旧主题回退或迁移；高对比达 WCAG AAA，附第三方许可。
 - [x] 修复复制节点后 Toast 显示原样的 {count} 占位符 `+i18n` `#mac` (2026-12-03)
   2026-12-04 实际为 toast.link_copied 漏传 count 参数，已修复并补占位符单测防回归。
+- [x] MCP 显式暴露图片文件夹是否已设置及具体路径 `+agent` (2026-12-11)
+  2026-12-11 现在 current 返回 "Images: …" 一行：已设置时给出文件夹路径，未设置时说明需要用户在 设置 → Agent 选择。
+  2026-12-11 Why: Agent 无法从 MCP 工具中提前得知是否已配置图片文件夹及其路径（沙盒容器目录受系统权限保护也无法读取 settings.json），导致插图前只能猜测或反复询问用户。可在 MCP instructions、工具描述或只读状态中显式返回是否已设置及当前路径。
+- [x] MCP batch 操作支持传入 attach_image `+agent` (2026-12-11)
+  2026-12-11 现在 create/patch 文档可直接写 [image:相对路径] 或 ![说明](相对路径)，批量插图、换图、删除可以合进同一 batch 与同一次撤销，不再需要逐条 attach_image。
+  2026-12-11 Why: 当前 batch 仅支持 create/journal/update/complete/move/delete，批量插图替换笔记时无法把 attach_image 与 delete 合并进同一事务，只能逐条插图产生大量零散撤销步；支持在 batch 中传入 attach_image（并支持 $key 引用）即可原子提交、一次撤销。
+- [x] Outline MD v1：Markdown 标签块与 patch 文档 `+agent` (2026-12-11)
+  2026-12-11 Why: MCP 之前只能整棵子树插入，镜像/星标/折叠/图片都没有表达方式，批量分散修改只能逐条调用。定下 Outline MD v1：行尾 […] 标签块（id/at/after/mirror/star/collapsed/kind/image）、锚点插入、front matter 声明的 patch 文档；解析进 outlinemd，create/patch 复用 Markdown 通道。规格见 crates/outlinemd/SPEC.md，一致性用例在 spec_test/。
+  - [x] 教程与站点文档改用 Outline MD 语法 (2026-12-11)
+    2026-12-11 教程 md 直接写成 Outline MD（首行注释指向 SPEC），flowie-doc 里的 {{…}} 方言解析器已删除；只保留链接名与图片资源的解析。站点文档待随发版同步。
+    2026-12-11 Why: 教程仍用 flowie-doc 私有的 {{collapsed}}/{{mirror}}/{{image}} 方言，与新标准重复；应改成先翻译成 Outline MD 再走 insert_outline，顺手删掉一个解析器并让教程也能进 spec_test。
+  - [x] OPML 与 Markdown 的身份/镜像表达统一 (2026-12-11)
+    2026-12-11 镜像不再只活在一种格式里：OPML 导入的 mirrorOf 会写成 Markdown 的 [mirror:…]，Markdown 的 [mirror:…] 导出 OPML 时也写出 mirrorOf；insert_outline 同时接受两种来源，并在整篇落盘后统一解析镜像目标，因此可以指向本文档后面才出现的标签。
+    2026-12-11 Why: OPML 用 flowie:id / flowie:mirrorOf，Markdown 用 […] 标签块，两条导出路径语义一致但代码各写一份。应让 to_opml 从同一套 Tags 生成，导入时也走同一套解析，避免两边规则漂移。
+  - [x] spec_test 扩充：混合 math/笔记/图片与错误回退 (2026-12-11)
+    2026-12-11 用例增至 30 条：公式块与备注并存、代码块内的方括号保持原样、中文与多级图片路径、空值与非法值按字面量保留、patch 的 field/find、移动、delete 优先、unmirror 与取消星标、以及「front matter 必须位于开头」。
+    2026-12-11 Why: 一致性用例目前 19 条，覆盖标签块、锚点、patch、笔记与要点，但缺公式与笔记交织、图片路径含中文、以及不合规标签块按字面量保留的边界组合。
+- [x] MCP current 报告图片文件夹状态 `+agent` (2026-12-11)
+  2026-12-11 Why: Agent 无法从工具里得知是否已配置图片文件夹及路径，插图前只能猜或反复问用户。现在 current 会返回 'Images: …' 一行（已设置则给出路径，未设置则说明需要在 设置 → Agent 选择）。
 - [x] MCP attach_image 改为只接受授权文件夹里的 path（含 App Store 实测） `+agent` `#mac` (2026-12-03 → 2026-12-04)
   2026-12-04 避免 base64 膨胀调用并限制 Agent 仅能读取用户授权目录，App Store 沙盒实测已通过。
 - [x] 移除 MCP attach_image 已弃用的 base64 data 参数 `+agent` (2026-12-04)
