@@ -1,9 +1,17 @@
 # TODO
 
-> 🔥 0 · ⏳ 15 · ✅ 199
+> 🔥 1 · ⏳ 24 · ✅ 199
+
+## 🔥 当前在做
+
+- [ ] MCP 协议升到 2025-11-25 并为 serverInfo 提供 icons `+agent` (2026-12-12)
+  2026-12-12 Why: Gemini 等客户端把 Flowie 的 MCP 连接器显示成 broken icon，而规范 2025-11-25（SEP-973）已给 Implementation（initialize 的 serverInfo）、Tool、Prompt、Resource、ResourceTemplate 加了 icons（src 可为 http(s) 或 data: URI，mimeType/sizes/theme 可选，客户端必须支持 PNG/JPEG）。当前 mcp.rs 固定 PROTOCOL=2025-06-18 且 initialize 回显客户端版本，serverInfo 只有 name/title/version，没有任何 icons；远程 bridge 对 /favicon.ico 一律 401，客户端按 favicon 探测时也拿不到图。验收：协议版本与能力表对齐 2025-11-25；serverInfo.icons 用内置 data: URI PNG（多尺寸，不额外托管）；tools/list 不需要逐工具图标；客户端不再显示 broken icon。
+  2026-12-12 参考：schema/2025-11-25/schema.ts 的 Icon/Icons；assets/icon.png 可直接做 base64 源。
 
 ## ⏳ 长期计划
 
+- [ ] 支持层级标签分隔符（如 #父/子） `+editor` (2026-12-12)
+  2026-12-12 当前标签字符已允许 /，但仅作精确整词匹配（搜 #父 不会命中 #父/子）。需以 / 等分隔符识别标签层级：搜索或点击父标签可匹配其子标签，同时同步考虑标签补全与重命名等交互语义。
 - [ ] 镜像行右侧显示源节点路径，点击可跳转回原处 `+editor` (2026-12-11)
   2026-12-11 Why: 镜像目前只显示源节点的文字，看不出它来自哪一页。数二/数三大量镜像引用数一的题目后，一眼无法判断来源，也无法快速回到原题。
   2026-12-11 显示：镜像行右侧以次要色显示源路径（如「学习资料 › 真题 › 高数（数学一） › 1987 年」），与正文之间留出间距，不挤压条目文字。
@@ -11,12 +19,36 @@
   2026-12-11 交互：点击路径跳转并聚焦到源节点所在页面与位置，复用现有跳转/定位逻辑；只点路径才跳，点条目本身仍按原有行为进入或选中。
 - [ ] 搜索显示结果统计信息 `+nav` (2026-12-11)
   2026-12-11 Why: 现在只有 ⌘G / ⇧⌘G 逐条跳转时用 Toast 提示「Match i of n」，输入过滤后看不到实时候选数量，也不知道是否命中过少、过多或已超出单页上限。Acceptance: Ctrl+F 搜索栏内实时显示命中条数（如「3 / 12」或「12 条」），无命中显示 0 / 空态文案，分批搜索未完成时显示进行中状态，文案走 t!(…) 并同步 zh-CN。
+- [ ] 用 ⌘/Ctrl + = / - / 0 快速放大、缩小、重置大纲字号 `+keymap` (2026-12-11)
+  2026-12-11 来自 https://github.com/wesleyel/flowie/issues/39 ：用户习惯用标准缩放快捷键（含 Ctrl+滚轮）调整编辑区大小；目前只能进设置改大纲字号。快捷键调的是大纲字号本身，上限沿用设置范围。
 - [ ] 整页每按一次多展开 / 少展开一层（类似 Bike 的 ⇧⌘0/9），比如 ⌃⌘↓ / ⌃⌘↑ `+keymap` (2026-12-10)
   2026-12-10 与 ⌘↓ / ⌘↑（当前块）对应；Org 的 S-TAB 也是循环层级。
 - [ ] 网页端页面后退 / 前进的默认键避开浏览器自带键 `+keymap` `#web` (2026-12-10)
   Mac 上 ⌘⌥←/→ 是 Chrome 切换标签页；Windows/Linux 上 Alt+←/→ 是浏览器后退 / 前进。
+- [ ] 定型视觉语言并重构界面，补齐切换动画 `+ui` (2026-12-11)
+  2026-12-11 Why: 动效目前只覆盖大纲行进出、缩放、搜索框展开和 Agent 改动高亮（flowie-ui/ui/anim.rs），翻页、面板与弹层开关、设置页签切换都是瞬变；视觉上令牌已统一，但页面与浮层仍有各自手写的间距、圆角和一次性样式，同类控件在不同面板里不一致。
+  2026-12-11 先定风格再补动效，最后按模块重构：风格写入 docs/dev/ui-framework.md（层级、间距节奏、圆角/描边/阴影、动效时长），重构按 shell 浮层 → 设置 → 大纲页拆成原子提交，每步跑 fmt/clippy 与截图对比。
+  - [ ] 为页面切换、面板与弹层补上统一过渡动画 `#mac` (2026-12-11)
+    2026-12-11 Why: 现在翻页、打开命令面板/快速录入/设置、侧边栏开合、设置页签切换都是瞬间完成，焦点与内容一起跳变，长文浏览时容易丢失位置感。
+    2026-12-11 页面切换用短促交叉淡入（约 120–160ms，ease_out），同一页内缩放沿用现有 ZOOM；面板与弹层淡入 + 轻微上移或缩放（8–12px），关闭更快；设置页签与侧边栏开合共用同一套时长令牌。
+    2026-12-11 时长与缓动全部收敛到 flowie-ui/ui/anim.rs 的常量（新增 PAGE / PANEL / TAB），不在组件里写死毫秒数；受 Reduce Motion 与系统「减少动态效果」控制，且不给滚动、打字路径增加额外帧。
+  - [ ] 收敛 UI 风格并重构组件与页面结构 (2026-12-11)
+    2026-12-11 Why: 颜色/字体/圆角/控件尺寸已经走 flowie-ui 的 Theme，但页面与浮层仍散落硬编码间距、圆角和一次性样式，改一处风格要翻多处，同类控件在不同面板里长得不一样。
+    2026-12-11 Acceptance: 盘点重复的视觉样式并收敛为令牌或组件（面板容器、列表行、页头），把确定下来的 Flowie 视觉语言写进 docs/dev/ui-framework.md，重构后截图对比无明显回归。
+- [ ] 圆点、复选框和标记列随大纲字号缩放 `+ui` (2026-12-11)
+  2026-12-11 来自 https://github.com/wesleyel/flowie/issues/39 ：大纲字号调到 24 时文字变大，但圆点（固定 5–7px）、复选框和标记列宽度不变，显得特别小；应与正文字号按比例缩放，并保持行高预测一致。
+- [ ] 修复从命令面板打开快捷录入后应用闪退 `+ui` (2026-12-11)
+  2026-12-11 在命令面板里选择「快捷录入…」打开面板后应用直接闪退；用全局快捷键呼出则正常，问题只出在命令面板这条入口（托盘菜单待确认）。
 - [ ] 网页端字体选择器可选用本机已安装的字体（Chrome / Edge） `+ui` `#web` (2026-12-10)
   2026-12-10 网页版字体列表只有内置的 IBM Plex Sans、Liberation Mono 等；浏览器默认不暴露系统字体。Chromium 103+ 的 Local Font Access（queryLocalFonts，需 HTTPS、用户点击触发并授权）可取到字体文件数据注册进排版引擎：选择器加「使用本机字体…」，记住所选字体并在启动时重新载入；Safari / Firefox 不支持时隐藏入口。
+- [ ] MCP 支持 SSE / Streamable HTTP 传输（服务端与客户端，含安全限制） `+agent` (2026-12-12)
+  2026-12-12 Why: 现在 Flowie 的 MCP 只有 stdio（flowie mcp），HTTP 入口靠用户自建的 bridge.mjs + cloudflared，鉴权、Origin 校验、连接生命周期都得自己写，远程客户端（claude.ai、Gemini 等）只能连这个手搭的中转。需要应用内直接提供 HTTP 传输：服务端支持 Streamable HTTP（POST/GET/DELETE /mcp，可选 SSE 流与 Last-Event-ID 恢复）并兼容旧版 HTTP+SSE（2024-11-05）客户端；客户端侧（远程连接/内置 Agent）能连远端 SSE 与 Streamable HTTP 服务器，含会话与重连。
+  2026-12-12 安全限制（必须写进实现与文档）：默认只绑 127.0.0.1，对外暴露需显式开启并强制 Bearer token（常量时间比较）；Origin 非法返回 403，校验 Host 防 DNS rebinding；限制请求体大小与并发连接、限制 SSE 空闲超时；不代理任意 URL（客户端侧防 SSRF，只允许用户显式添加的端点）；日志不落 token；关闭时清理会话。
+  2026-12-12 验收：设置页可开关 HTTP 传输并显示端口与 token；stdio 行为不变；旧 bridge 方案可下线；docs/guide/mcp.md（站点双语版）同步更新。
+- [ ] 允许用户在 Settings → Agent 手写一段「改前须知」prompt，供 Agent 修改前读取 `+agent` (2026-12-12)
+  2026-12-12 Why: 现在 initialize 的 instructions 与工具描述全是硬编码（mcp.rs:254），用户没法告诉 Agent「先读哪页、用什么命名、哪些子树别动、写入前要不要确认」这类自家规则，只能每次在对话里重复。需要一个用户可编辑的多行文本，存在 AppConfig（随 settings.json 持久化，同 agent_image_folder 的位置），在 MCP 初始化与实际写入前提供给 Agent。
+  2026-12-12 落地要点：Settings → Agent 加一个多行编辑框（空则完全不出现，行为与今天一致）；内容追加到 initialize 的 instructions 尾部，并让 current 回一次（或在首个写调用返回里带上），确保 Agent 在动手前能看到；文案走 t!()（en/zh-CN），docs/guide/mcp.md 双语版同步；长度设上限并裁剪，避免撑爆 tools/list 与 instructions。
+  2026-12-12 验收：只读模式下也能读到；Off 模式不暴露；内容改动后新会话立即生效；纯文本（不做 Markdown 渲染以外的解析），不参与 Outline MD 语法。
 - [ ] RaTeX 合入 throwOnError 后切回 crates.io 并发布 mathglyph `+platform` (2026-12-08)
   2026-12-08 mathglyph 目前通过 [patch.crates-io] 依赖 wesleyel/RaTeX fork（feat/throw-on-error），git 依赖进不了发布包，发布后会依赖没有 parse_tolerant 的 ratex-parser 0.1.16；等上游 PR erweixin/RaTeX#200 合并发版后去掉 patch、抬高依赖版本再发布。
   2026-12-11 注意：在 [patch.crates-io] 覆写 ratex-* 期间，cargo package 的独立解包校验不会应用根 Cargo.toml 的 patch，会回退解析 crates.io 官方 0.1.16 从而因缺少 ParseOptions / RecoveryKind / parse_tolerant 编译失败；目前 cargo xtask crate check 对存在直接依赖被 patch 的 crate 自动改用 --no-verify 放行打包阶段检查，并拦截 tag/publish；待上游 PR erweixin/RaTeX#200 合入发版并移除 patch 后即可恢复完整校验与发布。
